@@ -6,7 +6,14 @@ using namespace std;
 const int SCREEN_PADDING = 2;
 GFX gfx;
 
-struct Palette { string name, info; vector<uint32_t> colors; };
+struct Palette {
+	string name, info;
+	vector<uint32_t> colors;
+	Color getcolor(int index) {
+		uint32_t c = colors.at(index);
+		return Color{ uint8_t(c>>16), uint8_t((c>>8)&0xff), uint8_t(c&0xff), 255 };
+	}
+};
 Palette ARQ16 = { "ARQ16", "By ENDESGA", {
 	0xffffff, 0xffd19d, 0xaeb5bd, 0x4d80c9, 0xe93841, 0x100820, 0x511e43, 0x054494,
 	0xf1892d, 0x823e2c, 0xffa9a9, 0x5ae150, 0xffe947, 0x7d3ebf, 0xeb6c82, 0x1e8a4c } };
@@ -65,7 +72,7 @@ struct TileSelector : UIComponent {
 			box->width = box->height = tilew * scale;
 			box->x = (1 + i * (tilew+1)) * scale;
 			box->y = 1 * scale;
-			box->bg->color = GRAY;
+			box->bg->color = DARKGRAY;
 			box->index = i;
 			append(box);
 		}
@@ -94,9 +101,9 @@ struct PaletteSelector : UIComponent {
 	shared_ptr<ShapeCircle> transparentbox = make_shared<ShapeCircle>();
 
 	PaletteSelector() {
-		height = 50;
-
 		const int pad = SCREEN_PADDING;
+		height = pad*2 + tilew + tilew/2;
+
 		transparentbox->radius = tilew/2;
 		transparentbox->y = tilew + pad;
 		transparentbox->color = GREEN;
@@ -106,14 +113,12 @@ struct PaletteSelector : UIComponent {
 		selectbox->color = RED;
 		append(selectbox);
 
-		auto& pal = ARQ16;
-		for (size_t i = 0; i < pal.colors.size(); i++) {
+		for (size_t i = 0; i < ARQ16.colors.size(); i++) {
 			auto box = make_shared<ColorBox>();
 			box->width = box->height = tilew;
 			box->x = pad + i * (tilew + pad);
 			box->y = pad;
-			auto c = pal.colors[i];
-			box->bg->color = Color{ uint8_t(c>>16), uint8_t((c>>8)&0xff), uint8_t(c&0xff), 255 };
+			box->bg->color = ARQ16.getcolor(i);
 			box->index = i;
 			append(box);
 		}
@@ -140,9 +145,58 @@ struct PaletteSelector : UIComponent {
 	}
 };
 
+struct PixelGrid : UIComponent {
+	int zoom = 10, imgwidth = 16, imgheight = 16;
+	vector<uint32_t> imgdata;
+
+	PixelGrid() {
+		imgdata.resize(imgwidth * imgheight, 0);
+		width  = zoom * imgwidth;
+		height = zoom * imgheight;
+	}
+
+	virtual void paint(int xoff, int yoff) {
+		for (int yy = 0; yy < imgheight; yy++)
+		for (int xx = 0; xx < imgwidth;  xx++) {
+			int palindex = imgdata.at(yy * imgwidth + xx);
+			auto col = ARQ16.getcolor(palindex);
+			DrawRectangle(xoff+x + xx*zoom, yoff+y + yy*zoom, zoom, zoom, col);
+		}
+	}
+
+	virtual int click(int xoff, int yoff) {
+		if (!UIComponent::click(xoff, yoff))
+			return false;
+		int px = (xoff - x) / zoom, py = (yoff - y) / zoom;
+		int pxpos = py * imgwidth + px;
+		imgdata.at(pxpos) = 1;
+		return true;
+	}
+};
+
+struct DrawPanel : UIComponent {
+	shared_ptr<PixelGrid> pixelgrid = make_shared<PixelGrid>();
+
+	DrawPanel() {
+		bg->color = DARKGRAY;
+		append(pixelgrid);
+	}
+
+	virtual void paint(int xoff, int yoff) {
+		pixelgrid->x = (width  - pixelgrid->width ) / 2;
+		pixelgrid->y = (height - pixelgrid->height) / 2;
+		UIComponent::paint(xoff, yoff);
+	}
+
+	virtual int click(int xoff, int yoff) {
+		return pixelgrid->click(xoff - x, yoff - y);
+	}
+};
+
 TitleBar         titlebar;
 TileSelector     tileselector;
 PaletteSelector  paletteselector;
+DrawPanel        drawpanel;
 
 void layout() {
 	const int
@@ -160,6 +214,11 @@ void layout() {
 	paletteselector.x = tileselector.x + tileselector.width + pad;
 	paletteselector.y = titlebar.y + titlebar.height + pad;
 	paletteselector.width = screenw - paletteselector.x - pad;
+	// position pixel drawer
+	drawpanel.x = tileselector.x + tileselector.width + pad;
+	drawpanel.y = paletteselector.y + paletteselector.height + pad;
+	drawpanel.width = screenw - drawpanel.x - pad;
+	drawpanel.height = screenh - drawpanel.y - pad;
 }
 
 void mainloop() {
@@ -183,6 +242,7 @@ void mainloop() {
 			printf("click: %d, %d\n", int(mpos.x), int(mpos.y));
 			tileselector.click(mpos.x, mpos.y);
 			paletteselector.click(mpos.x, mpos.y);
+			drawpanel.click(mpos.x, mpos.y);
 		}
 			
 		// draw
@@ -190,7 +250,8 @@ void mainloop() {
 		titlebar.paint(0, 0);
 		tileselector.paint(0, 0);
 		paletteselector.paint(0, 0);
-		DrawCircleV(mpos, 10, GREEN);
+		drawpanel.paint(0, 0);
+		// DrawCircleV(mpos, 10, GREEN);
 		gfx.flip();
 	}
 
