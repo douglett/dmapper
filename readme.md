@@ -1,4 +1,10 @@
-dmap
-====
+dmapper
+=======
 
-2d Map and Tile maker.
+Simple 2D Map and Tile maker.
+
+
+TODO
+----
+
+- stuff to do
