@@ -3,7 +3,7 @@
 #include <format>
 using namespace std;
 
-const int screenw = 800, screenh = 600;
+const int SCREEN_PADDING = 2;
 GFX gfx;
 
 struct UIComponent : Container {
@@ -16,25 +16,28 @@ struct UIComponent : Container {
 		append(bg);
 	}
 
-	virtual void paint(int xpos, int ypos) {
+	virtual void paint(int xoff, int yoff) {
 		bg->x = bg->y = 0;
 		bg->width = width, bg->height = height;
-		Container::paint(xpos, ypos);
+		Container::paint(xoff, yoff);
 	}
 
-	virtual int click(int xpos, int ypos) {
-		return xpos >= x && ypos >= y && xpos < x + width && ypos < y + height;
+	virtual int click(int xoff, int yoff) {
+		return xoff >= x && yoff >= y && xoff < x + width && yoff < y + height;
 	}
 };
 
 struct TitleBar : UIComponent {
-	TitleBar() : UIComponent() {
+	string statustext = "hello world!";
+
+	TitleBar() {
 		height = 16;
 	}
 
-	virtual void paint(int xpos, int ypos) {
-		width = GetScreenWidth();
-		UIComponent::paint(xpos, ypos);
+	virtual void paint(int xoff, int yoff) {
+		UIComponent::paint(xoff, yoff);
+		gfx.font.selected = 13;
+		gfx.print(statustext, xoff + x + 2, yoff + y + 2);
 	}
 };
 
@@ -42,10 +45,9 @@ struct TileSelector : UIComponent {
 	struct Tile : UIComponent { int index = 0; };
 	const int scale = 2, tilew = 16;
 	shared_ptr<ShapeRectangle> selectbox = make_shared<ShapeRectangle>();
-	int selected = 3;
+	int selected = 0;
 
 	TileSelector() {
-		y      = 18;
 		width  = (1 + (tilew+1) * 8) * scale;
 		height = 100;
 
@@ -64,28 +66,57 @@ struct TileSelector : UIComponent {
 		}
 	}
 
-	virtual void paint(int xpos, int ypos) {
-		height = GetScreenHeight() - y - 2;
+	virtual void paint(int xoff, int yoff) {
 		selectbox->x = selected * (tilew+1) * 2;
-		UIComponent::paint(xpos, ypos);
+		UIComponent::paint(xoff, yoff);
 	}
 
-	virtual int click(int xpos, int ypos) {
+	virtual int click(int xoff, int yoff) {
 		for (auto c : children) {
 			if (auto tile = dynamic_pointer_cast<Tile>(c))
-				if (tile->click(xpos - x, ypos - y))
+				if (tile->click(xoff - x, yoff - y))
 					return selected = tile->index, true;
 		}
 		return false;
 	}
 };
 
-TileSelector  tileselector;
-TitleBar      titlebar;
+struct PaletteSelector : UIComponent {
+	PaletteSelector() {
+		height = 50;
+	}
+
+	virtual void paint(int xoff, int yoff) {
+		UIComponent::paint(xoff, yoff);
+	}
+};
+
+TitleBar         titlebar;
+TileSelector     tileselector;
+PaletteSelector  paletteselector;
+
+void layout() {
+	const int
+		screenw = GetScreenWidth(), 
+		screenh = GetScreenHeight(),
+		pad     = SCREEN_PADDING;
+	// position title bar
+	titlebar.x = titlebar.y = pad;
+	titlebar.width = screenw - titlebar.x - pad;
+	// position tileselector
+	tileselector.x = pad;
+	tileselector.y = titlebar.y + titlebar.height + pad;
+	tileselector.height = screenh - tileselector.y - pad;
+	// position palette selector
+	paletteselector.x = tileselector.x + tileselector.width + pad;
+	paletteselector.y = titlebar.y + titlebar.height + pad;
+	paletteselector.width = screenw - paletteselector.x - pad;
+}
 
 void mainloop() {
-	gfx.init(screenw, screenh);
+	gfx.init(800, 600);
 	gfx.resizable();
+	SetWindowMinSize(400, 300);
 	// gfx.usebuffer(screenw, screenh);
 
 	Vector2 mpos = { 0, 0 };
@@ -105,10 +136,10 @@ void mainloop() {
 		}
 			
 		// draw
+		layout();
 		titlebar.paint(0, 0);
 		tileselector.paint(0, 0);
-		gfx.font.selected = 0;
-		gfx.print("hello world!", 2, 2);
+		paletteselector.paint(0, 0);
 		DrawCircleV(mpos, 10, GREEN);
 		gfx.flip();
 	}
