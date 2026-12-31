@@ -18,6 +18,8 @@ struct Palette {
 	vector<uint32_t> colors;
 	int transparent = -1;
 	Color getcolor(int index) {
+		if (index == transparent)
+			return BLANK;
 		uint32_t c = colors.at(index);
 		return Color{ uint8_t(c>>16), uint8_t((c>>8)&0xff), uint8_t(c&0xff), 255 };
 	}

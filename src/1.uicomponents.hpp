@@ -40,9 +40,34 @@ struct TitleBar : UIComponent {
 };
 
 
+// === Tile Preview Box ===
+struct TilePreview : UIComponent {
+	int index = 0, tsize = 16, scale = 2;
+	
+	TilePreview() {
+		id = "tilepreview";
+		bg->color = COL_BGGRAY;
+	}
+
+	virtual void paint(int xoff, int yoff) {
+		width = height = tsize * scale;
+		UIComponent::paint(xoff, yoff);
+		// draw tile pixel data directly
+		if (index >= (int)state.tileset.tiles.size())
+			return;
+		auto  tilew   = state.tileset.tilew;
+		auto& imgdata = state.tileset.tiles.at(index).data;
+		for (int xx = 0; xx < tilew; xx++)
+		for (int yy = 0; yy < tilew; yy++) {
+			int palindex = imgdata.at(yy * tilew + xx);
+			auto col = state.palette.getcolor(palindex);
+			DrawRectangle(xoff + x + xx*scale, yoff + y + yy*scale, scale, scale, col);
+		}
+	}
+};
+
 // === Tile Selector Panel ===
 struct TileSelector : UIComponent {
-	struct Tile : UIComponent { int index = 0; };
 	const int scale = 2, tilew = 16;
 	shared_ptr<ShapeRectangle> selectbox = make_shared<ShapeRectangle>();
 
@@ -59,14 +84,11 @@ struct TileSelector : UIComponent {
 	}
 
 	void refresh() {
-		remove("tile");
+		remove("tilepreview");
 		for (int i = 0; i < (int)state.tileset.tiles.size(); i++) {
-			auto box = make_shared<Tile>();
-			box->id = "tile";
-			box->width = box->height = tilew * scale;
+			auto box = make_shared<TilePreview>();
 			box->x = (1 + i * (tilew+1)) * scale;
 			box->y = 1 * scale;
-			box->bg->color = COL_BGGRAY;
 			box->index = i;
 			append(box);
 		}
@@ -79,7 +101,7 @@ struct TileSelector : UIComponent {
 
 	int click(int xoff, int yoff) {
 		for (auto c : children) {
-			if (auto tile = dynamic_pointer_cast<Tile>(c))
+			if (auto tile = dynamic_pointer_cast<TilePreview>(c))
 				if (tile->collide(xoff - x, yoff - y))
 					return state.tile1 = tile->index, true;
 		}
@@ -182,9 +204,8 @@ struct PixelGrid : UIComponent {
 		for (int yy = 0; yy < state.tileset.tilew; yy++)
 		for (int xx = 0; xx < state.tileset.tilew; xx++) {
 			int palindex = imgdata.at(yy * state.tileset.tilew + xx);
-			auto col = ARQ16.getcolor(palindex);
-			if (palindex != state.palette.transparent)
-				DrawRectangle(xoff+x + xx*zoom, yoff+y + yy*zoom, zoom, zoom, col);
+			auto col = state.palette.getcolor(palindex);
+			DrawRectangle(xoff+x + xx*zoom, yoff+y + yy*zoom, zoom, zoom, col);
 		}
 	}
 
