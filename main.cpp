@@ -47,6 +47,7 @@ void mainloop() {
 	
 	state.reset();
 	tileselector.refresh();
+	mapselector.refresh();
 	paletteselector.refresh();
 
 	Vector2 mpos, mwheel;
