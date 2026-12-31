@@ -18,7 +18,7 @@ struct UIComponent : Container {
 		Container::paint(xoff, yoff);
 	}
 
-	virtual int click(int xoff, int yoff) {
+	virtual int collide(int xoff, int yoff) {
 		return xoff >= x && yoff >= y && xoff < x + width && yoff < y + height;
 	}
 };
@@ -26,7 +26,6 @@ struct UIComponent : Container {
 
 // === Title Bar Panel ===
 struct TitleBar : UIComponent {
-	GFX gfx;
 	string statustext = "hello world!";
 
 	TitleBar() {
@@ -52,12 +51,14 @@ struct TileSelector : UIComponent {
 		width  = (1 + (tilew+1) * 8) * scale;
 		height = 100;
 
+		selectbox->id = "selectbox";
 		selectbox->width = selectbox->height = (tilew + 2) * scale;
 		selectbox->color = COL_HIGHLIGHT;
 		append(selectbox);
 
 		for (int i = 0; i < 8; i++) {
 			auto box = make_shared<Tile>();
+			box->id = "tile";
 			box->width = box->height = tilew * scale;
 			box->x = (1 + i * (tilew+1)) * scale;
 			box->y = 1 * scale;
@@ -75,7 +76,7 @@ struct TileSelector : UIComponent {
 	virtual int click(int xoff, int yoff) {
 		for (auto c : children) {
 			if (auto tile = dynamic_pointer_cast<Tile>(c))
-				if (tile->click(xoff - x, yoff - y))
+				if (tile->collide(xoff - x, yoff - y))
 					return selected = tile->index, true;
 		}
 		return false;
@@ -87,25 +88,39 @@ struct TileSelector : UIComponent {
 struct PaletteSelector : UIComponent {
 	struct ColorBox : UIComponent { int index = 0; };
 	const int tilew = 16;
-	int selected = 0, transparent = 0;
-	shared_ptr<ShapeRectangle> selectbox = make_shared<ShapeRectangle>();
-	shared_ptr<ShapeCircle> transparentbox = make_shared<ShapeCircle>();
+	int selected1 = 0, selected2 = 1, transparent = 0;
+	shared_ptr<ShapeRectangle> selectbox1     = make_shared<ShapeRectangle>();
+	shared_ptr<ShapeRectangle> selectbox2     = make_shared<ShapeRectangle>();
+	shared_ptr<ShapeCircle>    transparentbox = make_shared<ShapeCircle>();
 
 	PaletteSelector() {
 		const int pad = SCREEN_PADDING;
 		height = pad*2 + tilew + tilew/2;
 
+		transparentbox->id = "transparentbox";
 		transparentbox->radius = tilew/2;
 		transparentbox->y = tilew + pad;
 		transparentbox->color = COL_HIGHLIGHT3;
 		append(transparentbox);
 
-		selectbox->width = selectbox->height = tilew + pad*2;
-		selectbox->color = COL_HIGHLIGHT;
-		append(selectbox);
+		selectbox1->id = "selectbox1";
+		selectbox1->width = selectbox1->height = tilew + pad*2;
+		selectbox1->color = COL_HIGHLIGHT;
+		append(selectbox1);
+		selectbox2->id = "selectbox2";
+		selectbox2->width = selectbox2->height = tilew + pad*2;
+		selectbox2->color = COL_HIGHLIGHT2;
+		append(selectbox2);
 
-		for (size_t i = 0; i < ARQ16.colors.size(); i++) {
+		refresh();
+	}
+
+	void refresh() {
+		remove("color");
+		const int pad = SCREEN_PADDING;
+		for (size_t i = 0; i < state.palette.colors.size(); i++) {
 			auto box = make_shared<ColorBox>();
+			box->id = "color";
 			box->width = box->height = tilew;
 			box->x = pad + i * (tilew + pad);
 			box->y = pad;
@@ -118,18 +133,19 @@ struct PaletteSelector : UIComponent {
 	virtual void paint(int xoff, int yoff) {
 		const int pad = SCREEN_PADDING;
 		transparentbox->x = transparent * (tilew + pad) + tilew/2 + pad;
-		selectbox->x = selected * (tilew + pad);
+		selectbox1->x = selected1 * (tilew + pad);
+		selectbox2->x = selected2 * (tilew + pad);
 		UIComponent::paint(xoff, yoff);
 	}
 
 	virtual int click(int xoff, int yoff) {
 		for (auto c : children)
 			if (auto box = dynamic_pointer_cast<ColorBox>(c))
-				if (box->click(xoff - x, yoff - y)) {
+				if (box->collide(xoff - x, yoff - y)) {
 					if (IsKeyDown(KEY_LEFT_CONTROL) || IsKeyDown(KEY_RIGHT_CONTROL))
 						transparent = box->index;
 					else
-						selected = box->index;
+						selected1 = box->index;
 					return true;
 				}
 		return false;
@@ -158,7 +174,7 @@ struct PixelGrid : UIComponent {
 	}
 
 	virtual int click(int xoff, int yoff) {
-		if (!UIComponent::click(xoff, yoff))
+		if (!collide(xoff, yoff))
 			return false;
 		int px = (xoff - x) / zoom, py = (yoff - y) / zoom;
 		int pxpos = py * imgwidth + px;
@@ -174,6 +190,7 @@ struct DrawPanel : UIComponent {
 
 	DrawPanel() {
 		bg->color = COL_BGGRAY;
+		pixelgrid->id = "pixelgrid";
 		append(pixelgrid);
 	}
 

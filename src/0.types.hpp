@@ -7,9 +7,9 @@ const int
 const Color
 	COL_BG          = BLUE,
 	COL_BGGRAY      = DARKGRAY,
-	COL_HIGHLIGHT   = RED,
-	COL_HIGHLIGHT2  = GREEN,
-	COL_HIGHLIGHT3  = PURPLE;
+	COL_HIGHLIGHT   = MAROON,
+	COL_HIGHLIGHT2  = DARKGREEN,
+	COL_HIGHLIGHT3  = DARKPURPLE;
 
 
 // === Palette Type ===
@@ -34,3 +34,8 @@ struct State {
 		palette = ARQ16;
 	}
 };
+
+
+// === Globals ===
+extern GFX    gfx;
+extern State  state;

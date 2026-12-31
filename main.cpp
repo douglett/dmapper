@@ -38,7 +38,9 @@ void mainloop() {
 	gfx.resizable();
 	SetWindowMinSize(400, 300);
 	// gfx.usebuffer(screenw, screenh);
+	
 	state.reset();
+	paletteselector.refresh();
 
 	Vector2 mpos = { 0, 0 };
 
