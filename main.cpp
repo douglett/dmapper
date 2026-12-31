@@ -5,6 +5,7 @@ GFX              gfx;
 State            state;
 TitleBar         titlebar;
 TileSelector     tileselector;
+MapSelector      mapselector;
 PaletteSelector  paletteselector;
 DrawPanel        drawpanel;
 
@@ -21,6 +22,11 @@ void layout() {
 	tileselector.x = pad;
 	tileselector.y = titlebar.y + titlebar.height + pad;
 	tileselector.height = screenh - tileselector.y - pad;
+	// position mapselector
+	mapselector.x = pad;
+	mapselector.y = screenh - mapselector.height - pad;
+	mapselector.width = tileselector.width;
+	tileselector.height -= mapselector.height + pad;
 	// position palette selector
 	paletteselector.x = tileselector.x + tileselector.width + pad;
 	paletteselector.y = titlebar.y + titlebar.height + pad;
@@ -67,6 +73,7 @@ void mainloop() {
 		if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
 			// printf("click: %d, %d\n", int(mpos.x), int(mpos.y));
 			tileselector.click(mpos.x, mpos.y);
+			mapselector.click(mpos.x, mpos.y);
 			paletteselector.click(mpos.x, mpos.y, 1);
 		}
 		else if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT)) {
@@ -83,6 +90,7 @@ void mainloop() {
 		layout();
 		titlebar.paint(0, 0);
 		tileselector.paint(0, 0);
+		mapselector.paint(0, 0);
 		paletteselector.paint(0, 0);
 		drawpanel.paint(0, 0);
 		// DrawCircleV(mpos, 10, GREEN);

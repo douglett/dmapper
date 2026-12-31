@@ -112,6 +112,65 @@ struct TileSelector : UIComponent {
 };
 
 
+// === Map Selector Line ===
+struct MapSelectLine : UIComponent {
+	int index = 0, selected = 0;
+	string mname;
+
+	MapSelectLine() {
+		height = 16;
+		bg->color = GRAY;
+	}
+
+	virtual void paint(int xoff, int yoff) {
+		UIComponent::paint(xoff, yoff);
+		int pad = SCREEN_PADDING;
+		gfx.font.selected = 13;
+		auto col = selected ? COL_HIGHLIGHT : WHITE;
+		gfx.print(mname, xoff + x + pad + 6, yoff + y + pad, col);
+	}
+};
+
+// === Map Select Panel ===
+struct MapSelector : UIComponent {
+	static const int pad = SCREEN_PADDING;
+	vector<string> maps = { "map1", "map2", "map2", "map2", "map2", "map2" };
+	int selected = 0;
+
+	MapSelector() {
+		width  = 100;
+		height = 200;
+
+		for (int i = 0; i < (int)maps.size(); i++) {
+			auto box = make_shared<MapSelectLine>();
+			box->id = "mapline";
+			box->x = pad;
+			box->y = pad + i * (box->height + pad);
+			box->index = i;
+			box->mname = maps.at(i);
+			append(box);
+		}
+	}
+
+	virtual void paint(int xoff, int yoff) {
+		for (auto p : children)
+			if (auto mline = dynamic_pointer_cast<MapSelectLine>(p)) {
+				mline->width = width - pad*2;
+				mline->selected = mline->index == selected;
+			}
+		UIComponent::paint(xoff, yoff);
+	}
+
+	int click(int xoff, int yoff) {
+		for (auto p : children)
+			if (auto mline = dynamic_pointer_cast<MapSelectLine>(p))
+				if (mline->collide(xoff - x, yoff - y))
+					return selected = mline->index, true;
+		return false;
+	}
+};
+
+
 // === Palette Selector Panel ===
 struct PaletteSelector : UIComponent {
 	struct ColorBox : UIComponent { int index = 0; };
