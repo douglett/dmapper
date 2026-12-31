@@ -46,20 +46,22 @@ struct Tilemap {
 	string name;
 	int width = 0, height = 0;
 	vector<uint32_t> data;
-	Tilemap(string tname, int w, int h) {
-		name = tname;
-		width = max(1, w), height = max(1, h);
-		data.resize(width * height, 0);
+};
+struct TilemapList {
+	vector<Tilemap> maps;
+	void add(string tname, int w, int h) {
+		auto& m = maps.emplace_back(Tilemap{ tname, w, h });
+		m.data.resize(m.width * m.height, 0);
 	}
 };
 
 
 // === Game State Type ===
 struct State {
+	inline static Palette      palette;
+	inline static Tileset      tileset;
+	inline static TilemapList  tilemaps;
 	bool modctrl = false;
-	inline static Palette palette;
-	inline static Tileset tileset;
-	inline static vector<Tilemap> tilemaps;
 	int color1 = 0, color2 = 1;
 	int tile1  = 0;
 	int map1   = 0;
@@ -69,12 +71,12 @@ struct State {
 		tilemaps = {};
 		tileset.add();
 		tileset.add();
-		tilemaps.emplace_back("map1", 20, 20);
-		tilemaps.emplace_back("map2", 20, 20);
-		tilemaps.emplace_back("map3", 20, 20);
-		tilemaps.emplace_back("map4", 20, 20);
-		tilemaps.emplace_back("map5", 20, 20);
-		tilemaps.emplace_back("map6", 20, 20);
+		tilemaps.add("map1", 20, 20);
+		tilemaps.add("map2", 20, 20);
+		tilemaps.add("map3", 20, 20);
+		tilemaps.add("map4", 20, 20);
+		tilemaps.add("map5", 20, 20);
+		tilemaps.add("map6", 20, 20);
 	}
 };
 

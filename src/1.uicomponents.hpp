@@ -143,13 +143,13 @@ struct MapSelector : UIComponent {
 
 	void refresh() {
 		remove("mapline");
-		for (int i = 0; i < (int)state.tilemaps.size(); i++) {
+		for (int i = 0; i < (int)state.tilemaps.maps.size(); i++) {
 			auto box = make_shared<MapSelectLine>();
 			box->id = "mapline";
 			box->x = pad;
 			box->y = pad + i * (box->height + pad);
 			box->index = i;
-			box->name = state.tilemaps.at(i).name;
+			box->name = state.tilemaps.maps.at(i).name;
 			append(box);
 		}
 	}
