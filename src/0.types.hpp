@@ -3,13 +3,13 @@
 
 // === Consts ===
 const int
-	SCREEN_PADDING = 2;
+	SCREEN_PADDING  = 2;
 const Color
-	COL_BG         = BLUE,
-	COL_BGGRAY     = DARKGRAY,
-	COL_HIGHLIGHT  = RED,
-	COL_HIGHLIGHT2 = GREEN,
-	COL_HIGHLIGHT3 = PURPLE;
+	COL_BG          = BLUE,
+	COL_BGGRAY      = DARKGRAY,
+	COL_HIGHLIGHT   = RED,
+	COL_HIGHLIGHT2  = GREEN,
+	COL_HIGHLIGHT3  = PURPLE;
 
 
 // === Palette Type ===

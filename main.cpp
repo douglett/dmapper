@@ -1,12 +1,13 @@
 #include "src/dmapper.hpp"
 
 // === UI Objects ===
-GFX gfx;
-State state;
+GFX              gfx;
+State            state;
 TitleBar         titlebar;
 TileSelector     tileselector;
 PaletteSelector  paletteselector;
 DrawPanel        drawpanel;
+
 
 void layout() {
 	const int
@@ -30,6 +31,7 @@ void layout() {
 	drawpanel.width = screenw - drawpanel.x - pad;
 	drawpanel.height = screenh - drawpanel.y - pad;
 }
+
 
 void mainloop() {
 	gfx.init(800, 600);
