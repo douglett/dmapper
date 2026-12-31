@@ -56,7 +56,12 @@ struct TileSelector : UIComponent {
 		selectbox->color = COL_HIGHLIGHT;
 		append(selectbox);
 
-		for (int i = 0; i < 8; i++) {
+		refresh();
+	}
+
+	void refresh() {
+		remove("tile");
+		for (int i = 0; i < (int)state.tileset.tiles.size(); i++) {
 			auto box = make_shared<Tile>();
 			box->id = "tile";
 			box->width = box->height = tilew * scale;

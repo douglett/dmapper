@@ -40,6 +40,7 @@ void mainloop() {
 	// gfx.usebuffer(screenw, screenh);
 	
 	state.reset();
+	tileselector.refresh();
 	paletteselector.refresh();
 
 	Vector2 mpos, mwheel;

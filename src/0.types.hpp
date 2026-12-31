@@ -27,13 +27,29 @@ Palette ARQ16 = { "ARQ16", "By ENDESGA", {
 	0xf1892d, 0x823e2c, 0xffa9a9, 0x5ae150, 0xffe947, 0x7d3ebf, 0xeb6c82, 0x1e8a4c } };
 
 
+// === Tileset Type ===
+struct Tileset {
+	struct Tile { vector<uint8_t> data; };
+	static const int tilew = 16;
+	vector<Tile> tiles;
+	void add() {
+		auto& tile = tiles.emplace_back(Tile{});
+		tile.data.resize(tilew*tilew, 0);
+	}
+};
+
+
 // === Game State Type ===
 struct State {
 	bool modctrl = false;
 	inline static Palette palette;
+	inline static Tileset tileset;
 	int color1 = 0, color2 = 1;
 	void reset() {
 		palette = ARQ16;
+		tileset = {};
+		tileset.add();
+		tileset.add();
 	}
 };
 
