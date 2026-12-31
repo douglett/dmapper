@@ -73,7 +73,7 @@ struct TileSelector : UIComponent {
 		UIComponent::paint(xoff, yoff);
 	}
 
-	virtual int click(int xoff, int yoff) {
+	int click(int xoff, int yoff) {
 		for (auto c : children) {
 			if (auto tile = dynamic_pointer_cast<Tile>(c))
 				if (tile->collide(xoff - x, yoff - y))
@@ -138,7 +138,7 @@ struct PaletteSelector : UIComponent {
 		UIComponent::paint(xoff, yoff);
 	}
 
-	virtual int click(int xoff, int yoff) {
+	int click(int xoff, int yoff) {
 		for (auto c : children)
 			if (auto box = dynamic_pointer_cast<ColorBox>(c))
 				if (box->collide(xoff - x, yoff - y)) {
@@ -173,12 +173,12 @@ struct PixelGrid : UIComponent {
 		}
 	}
 
-	virtual int click(int xoff, int yoff) {
+	int click(int xoff, int yoff, int btn) {
 		if (!collide(xoff, yoff))
 			return false;
 		int px = (xoff - x) / zoom, py = (yoff - y) / zoom;
 		int pxpos = py * imgwidth + px;
-		imgdata.at(pxpos) = 1;
+		imgdata.at(pxpos) = btn;
 		return true;
 	}
 };
@@ -187,6 +187,7 @@ struct PixelGrid : UIComponent {
 // === Drawing Panel ===
 struct DrawPanel : UIComponent {
 	shared_ptr<PixelGrid> pixelgrid = make_shared<PixelGrid>();
+	int drawing = 0;
 
 	DrawPanel() {
 		bg->color = COL_BGGRAY;
@@ -200,7 +201,21 @@ struct DrawPanel : UIComponent {
 		UIComponent::paint(xoff, yoff);
 	}
 
-	virtual int click(int xoff, int yoff) {
-		return pixelgrid->click(xoff - x, yoff - y);
+	int mousedown(int xoff, int yoff, int btn) {
+		if (!collide(xoff, yoff))
+			return false;
+		drawing = btn;
+		return true;
+	}
+
+	int mouseup(int xoff, int yoff) {
+		drawing = 0;
+		return collide(xoff, yoff);
+	}
+
+	int mousemove(int xoff, int yoff) {
+		if (!drawing)
+			return false;
+		return pixelgrid->click(xoff - x, yoff - y, drawing);
 	}
 };

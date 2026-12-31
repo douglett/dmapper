@@ -53,11 +53,19 @@ void mainloop() {
 		
 		// click actions
 		mpos = GetMousePosition();
+		if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
+			drawpanel.mousedown(mpos.x, mpos.y, 1);
+		} else if (IsMouseButtonDown(MOUSE_BUTTON_RIGHT)) {
+			drawpanel.mousedown(mpos.x, mpos.y, 2);
+		} else {
+			drawpanel.mouseup(mpos.x, mpos.y);
+		}
+		drawpanel.mousemove(mpos.x, mpos.y);
 		if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
 			printf("click: %d, %d\n", int(mpos.x), int(mpos.y));
 			tileselector.click(mpos.x, mpos.y);
 			paletteselector.click(mpos.x, mpos.y);
-			drawpanel.click(mpos.x, mpos.y);
+			// drawpanel.click(mpos.x, mpos.y);
 		}
 			
 		// draw
