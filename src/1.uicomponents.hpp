@@ -88,7 +88,7 @@ struct TileSelector : UIComponent {
 struct PaletteSelector : UIComponent {
 	struct ColorBox : UIComponent { int index = 0; };
 	const int tilew = 16;
-	int selected1 = 0, selected2 = 1, transparent = 0;
+	int transparent = 0;
 	shared_ptr<ShapeRectangle> selectbox1     = make_shared<ShapeRectangle>();
 	shared_ptr<ShapeRectangle> selectbox2     = make_shared<ShapeRectangle>();
 	shared_ptr<ShapeCircle>    transparentbox = make_shared<ShapeCircle>();
@@ -125,7 +125,7 @@ struct PaletteSelector : UIComponent {
 			box->width = box->height = tilew;
 			box->x = pad + i * (tilew + pad);
 			box->y = pad;
-			box->bg->color = ARQ16.getcolor(i);
+			box->bg->color = state.palette.getcolor(i);
 			box->index = i;
 			append(box);
 		}
@@ -133,9 +133,10 @@ struct PaletteSelector : UIComponent {
 
 	virtual void paint(int xoff, int yoff) {
 		const int pad = SCREEN_PADDING;
-		transparentbox->x = transparent * (tilew + pad) + tilew/2 + pad;
-		selectbox1->x = selected1 * (tilew + pad);
-		selectbox2->x = selected2 * (tilew + pad);
+		transparentbox->x = state.palette.transparent * (tilew + pad) + tilew/2 + pad;
+		transparentbox->color = state.palette.transparent == -1 ? BLANK : COL_HIGHLIGHT3;
+		selectbox1->x = state.color1 * (tilew + pad);
+		selectbox2->x = state.color2 * (tilew + pad);
 		UIComponent::paint(xoff, yoff);
 	}
 
@@ -144,11 +145,11 @@ struct PaletteSelector : UIComponent {
 			if (auto box = dynamic_pointer_cast<ColorBox>(c))
 				if (box->collide(xoff - x, yoff - y)) {
 					if (btn == 1 && state.modctrl)
-						transparent = box->index;
+						state.palette.transparent = state.palette.transparent == box->index ? -1 : box->index;
 					else if (btn == 1)
-						selected1 = box->index;
+						state.color1 = box->index;
 					else if (btn == 2)
-						selected2 = box->index;
+						state.color2 = box->index;
 					return true;
 				}
 		return false;
@@ -172,7 +173,8 @@ struct PixelGrid : UIComponent {
 		for (int xx = 0; xx < imgwidth;  xx++) {
 			int palindex = imgdata.at(yy * imgwidth + xx);
 			auto col = ARQ16.getcolor(palindex);
-			DrawRectangle(xoff+x + xx*zoom, yoff+y + yy*zoom, zoom, zoom, col);
+			if (palindex != state.palette.transparent)
+				DrawRectangle(xoff+x + xx*zoom, yoff+y + yy*zoom, zoom, zoom, col);
 		}
 	}
 
@@ -181,7 +183,7 @@ struct PixelGrid : UIComponent {
 			return false;
 		int px = (xoff - x) / zoom, py = (yoff - y) / zoom;
 		int pxpos = py * imgwidth + px;
-		imgdata.at(pxpos) = btn;
+		imgdata.at(pxpos) = btn == 2 ? state.color2 : state.color1;
 		return true;
 	}
 };

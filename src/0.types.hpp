@@ -31,6 +31,7 @@ Palette ARQ16 = { "ARQ16", "By ENDESGA", {
 struct State {
 	bool modctrl = false;
 	inline static Palette palette;
+	int color1 = 0, color2 = 1;
 	void reset() {
 		palette = ARQ16;
 	}
