@@ -3,6 +3,7 @@
 
 // === UI Component Base Class ===
 struct UIComponent : Container {
+	bool visible = true;
 	int width = 10, height = 10;
 	shared_ptr<ShapeRectangle> bg = make_shared<ShapeRectangle>();
 
@@ -13,6 +14,7 @@ struct UIComponent : Container {
 	}
 
 	virtual void paint(int xoff, int yoff) {
+		if (!visible)  return;
 		bg->x = bg->y = 0;
 		bg->width = width, bg->height = height;
 		Container::paint(xoff, yoff);
@@ -33,6 +35,7 @@ struct TitleBar : UIComponent {
 	}
 
 	virtual void paint(int xoff, int yoff) {
+		if (!visible)  return;
 		UIComponent::paint(xoff, yoff);
 		gfx.font.selected = 13;
 		gfx.print(statustext, xoff + x + 2, yoff + y + 2);
@@ -50,6 +53,7 @@ struct TilePreview : UIComponent {
 	}
 
 	virtual void paint(int xoff, int yoff) {
+		if (!visible)  return;
 		width = height = state.tileset.tilew * scale;
 		UIComponent::paint(xoff, yoff);
 		// draw tile pixel data directly
@@ -97,6 +101,7 @@ struct TileSelector : UIComponent {
 	}
 
 	virtual void paint(int xoff, int yoff) {
+		if (!visible)  return;
 		selectbox->x = state.tile1 * (state.tileset.tilew + 1) * 2;
 		UIComponent::paint(xoff, yoff);
 	}
@@ -123,6 +128,7 @@ struct MapSelectLine : UIComponent {
 	}
 
 	virtual void paint(int xoff, int yoff) {
+		if (!visible)  return;
 		UIComponent::paint(xoff, yoff);
 		int pad = SCREEN_PADDING;
 		gfx.font.selected = 13;
@@ -155,6 +161,7 @@ struct MapSelector : UIComponent {
 	}
 
 	virtual void paint(int xoff, int yoff) {
+		if (!visible)  return;
 		for (auto p : children)
 			if (auto mline = dynamic_pointer_cast<MapSelectLine>(p))
 				mline->width = width - pad*2;
@@ -219,6 +226,7 @@ struct PaletteSelector : UIComponent {
 	}
 
 	virtual void paint(int xoff, int yoff) {
+		if (!visible)  return;
 		const int pad = SCREEN_PADDING;
 		transparentbox->x = state.palette.transparent * (tilew + pad) + tilew/2 + pad;
 		transparentbox->color = state.palette.transparent == -1 ? BLANK : COL_HIGHLIGHT3;
@@ -228,6 +236,7 @@ struct PaletteSelector : UIComponent {
 	}
 
 	int click(int xoff, int yoff, int btn) {
+		if (!visible)  return false;
 		for (auto c : children)
 			if (auto box = dynamic_pointer_cast<ColorBox>(c))
 				if (box->collide(xoff - x, yoff - y)) {
@@ -259,8 +268,7 @@ struct PixelGrid : UIComponent {
 	}
 
 	virtual void paint(int xoff, int yoff) {
-		if (!currenttile())
-			return;
+		if (!visible || !currenttile())  return;
 		auto& imgdata = currenttile()->data;
 		for (int yy = 0; yy < state.tileset.tilew; yy++)
 		for (int xx = 0; xx < state.tileset.tilew; xx++) {
@@ -271,7 +279,7 @@ struct PixelGrid : UIComponent {
 	}
 
 	int click(int xoff, int yoff, int btn) {
-		if (!collide(xoff, yoff) || !currenttile())
+		if (!visible || !collide(xoff, yoff) || !currenttile())
 			return false;
 		int px = (xoff - x) / zoom, py = (yoff - y) / zoom;
 		int pxpos = py * state.tileset.tilew + px;
@@ -296,13 +304,14 @@ struct DrawPanel : UIComponent {
 	}
 
 	virtual void paint(int xoff, int yoff) {
+		if (!visible)  return;
 		pixelgrid->x = (width  - pixelgrid->width ) / 2;
 		pixelgrid->y = (height - pixelgrid->height) / 2;
 		UIComponent::paint(xoff, yoff);
 	}
 
 	int mousedown(int xoff, int yoff, int btn) {
-		if (!collide(xoff, yoff))
+		if (!visible || !collide(xoff, yoff))
 			return false;
 		drawing = btn;
 		return true;
@@ -310,17 +319,18 @@ struct DrawPanel : UIComponent {
 
 	int mouseup(int xoff, int yoff) {
 		drawing = 0;
+		if (!visible)  return false;
 		return collide(xoff, yoff);
 	}
 
 	int mousemove(int xoff, int yoff) {
-		if (!drawing)
+		if (!visible || !drawing)
 			return false;
 		return pixelgrid->click(xoff - x, yoff - y, drawing);
 	}
 
 	int mousescroll(int xoff, int yoff, int dir) {
-		if (!dir || !collide(xoff, yoff))
+		if (!visible || !dir || !collide(xoff, yoff))
 			return false;
 		if (dir >= 1)
 			pixelgrid->zoom = min(ZOOM_MAX, pixelgrid->zoom+1);
@@ -329,4 +339,18 @@ struct DrawPanel : UIComponent {
 		pixelgrid->refresh();
 		return true;
 	}
+};
+
+struct MapPanel : UIComponent {
+	const int ZOOM_MAX = 20;
+	// shared_ptr<PixelGrid> pixelgrid = make_shared<PixelGrid>();
+	int drawing = 0;
+
+	MapPanel() {
+		visible = false;
+		bg->color = COL_BGGRAY;
+		refresh();
+	}
+
+	void refresh() {}
 };

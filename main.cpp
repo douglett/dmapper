@@ -8,6 +8,7 @@ TileSelector     tileselector;
 MapSelector      mapselector;
 PaletteSelector  paletteselector;
 DrawPanel        drawpanel;
+MapPanel         mappanel;
 
 
 void layout() {
@@ -31,11 +32,16 @@ void layout() {
 	paletteselector.x = tileselector.x + tileselector.width + pad;
 	paletteselector.y = titlebar.y + titlebar.height + pad;
 	paletteselector.width = screenw - paletteselector.x - pad;
-	// position pixel drawer
+	// position pixel panel
 	drawpanel.x = tileselector.x + tileselector.width + pad;
 	drawpanel.y = paletteselector.y + paletteselector.height + pad;
 	drawpanel.width = screenw - drawpanel.x - pad;
 	drawpanel.height = screenh - drawpanel.y - pad;
+	// position map panel
+	mappanel.x = tileselector.x + tileselector.width + pad;
+	mappanel.y = titlebar.y + titlebar.height + pad;
+	mappanel.width = screenw - mappanel.x - pad;
+	mappanel.height = screenh - mappanel.y - pad;
 }
 
 
@@ -49,6 +55,7 @@ void mainloop() {
 	tileselector.refresh();
 	mapselector.refresh();
 	paletteselector.refresh();
+	mappanel.refresh();
 
 	Vector2 mpos, mwheel;
 
@@ -58,6 +65,11 @@ void mainloop() {
 		// interface keys
 		if (IsKeyPressed(KEY_Q))
 			break;
+		if (IsKeyPressed(KEY_TAB)) {
+			paletteselector.visible = !paletteselector.visible;
+			drawpanel.visible       = !drawpanel.visible;
+			mappanel.visible        = !mappanel.visible;
+		}
 		state.modctrl = IsKeyDown(KEY_LEFT_CONTROL) || IsKeyDown(KEY_RIGHT_CONTROL);
 		
 		mpos = GetMousePosition();
@@ -94,6 +106,7 @@ void mainloop() {
 		mapselector.paint(0, 0);
 		paletteselector.paint(0, 0);
 		drawpanel.paint(0, 0);
+		mappanel.paint(0, 0);
 		// DrawCircleV(mpos, 10, GREEN);
 		gfx.flip();
 	}
