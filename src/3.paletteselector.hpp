@@ -15,11 +15,11 @@ struct PaletteSelector : UIComponent {
 
 		transparentbox->radius = tilew/2;
 		transparentbox->y = tilew + pad;
-		transparentbox->color = GREEN;
+		transparentbox->color = COL_HIGHLIGHT3;
 		append(transparentbox);
 
 		selectbox->width = selectbox->height = tilew + pad*2;
-		selectbox->color = RED;
+		selectbox->color = COL_HIGHLIGHT;
 		append(selectbox);
 
 		for (size_t i = 0; i < ARQ16.colors.size(); i++) {

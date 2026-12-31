@@ -13,7 +13,7 @@ struct TileSelector : UIComponent {
 		height = 100;
 
 		selectbox->width = selectbox->height = (tilew + 2) * scale;
-		selectbox->color = RED;
+		selectbox->color = COL_HIGHLIGHT;
 		append(selectbox);
 
 		for (int i = 0; i < 8; i++) {
@@ -21,7 +21,7 @@ struct TileSelector : UIComponent {
 			box->width = box->height = tilew * scale;
 			box->x = (1 + i * (tilew+1)) * scale;
 			box->y = 1 * scale;
-			box->bg->color = PANELBGGRAY;
+			box->bg->color = COL_BGGRAY;
 			box->index = i;
 			append(box);
 		}

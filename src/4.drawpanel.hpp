@@ -37,7 +37,7 @@ struct DrawPanel : UIComponent {
 	shared_ptr<PixelGrid> pixelgrid = make_shared<PixelGrid>();
 
 	DrawPanel() {
-		bg->color = PANELBGGRAY;
+		bg->color = COL_BGGRAY;
 		append(pixelgrid);
 	}
 

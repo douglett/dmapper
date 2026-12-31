@@ -8,7 +8,7 @@ struct UIComponent : Container {
 
 	UIComponent() {
 		bg->id = "background";
-		bg->color = PANELBG;
+		bg->color = COL_BG;
 		append(bg);
 	}
 
