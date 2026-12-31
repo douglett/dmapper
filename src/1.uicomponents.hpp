@@ -45,7 +45,6 @@ struct TileSelector : UIComponent {
 	struct Tile : UIComponent { int index = 0; };
 	const int scale = 2, tilew = 16;
 	shared_ptr<ShapeRectangle> selectbox = make_shared<ShapeRectangle>();
-	int selected = 0;
 
 	TileSelector() {
 		width  = (1 + (tilew+1) * 8) * scale;
@@ -74,7 +73,7 @@ struct TileSelector : UIComponent {
 	}
 
 	virtual void paint(int xoff, int yoff) {
-		selectbox->x = selected * (tilew+1) * 2;
+		selectbox->x = state.tile1 * (tilew+1) * 2;
 		UIComponent::paint(xoff, yoff);
 	}
 
@@ -82,7 +81,7 @@ struct TileSelector : UIComponent {
 		for (auto c : children) {
 			if (auto tile = dynamic_pointer_cast<Tile>(c))
 				if (tile->collide(xoff - x, yoff - y))
-					return selected = tile->index, true;
+					return state.tile1 = tile->index, true;
 		}
 		return false;
 	}
@@ -164,22 +163,25 @@ struct PaletteSelector : UIComponent {
 
 // === Pixel Grid for Drawing ===
 struct PixelGrid : UIComponent {
-	int zoom = 10, imgwidth = 16, imgheight = 16;
-	vector<uint32_t> imgdata;
-
-	PixelGrid() {
-		imgdata.resize(imgwidth * imgheight, 0);
-	}
+	int zoom = 10;
 
 	void refresh() {
-		width  = zoom * imgwidth;
-		height = zoom * imgheight;
+		width  = height = zoom * state.tileset.tilew;
+	}
+
+	Tileset::Tile* currenttile() {
+		if (state.tile1 < (int)state.tileset.tiles.size())
+			return &state.tileset.tiles.at(state.tile1);
+		return NULL;
 	}
 
 	virtual void paint(int xoff, int yoff) {
-		for (int yy = 0; yy < imgheight; yy++)
-		for (int xx = 0; xx < imgwidth;  xx++) {
-			int palindex = imgdata.at(yy * imgwidth + xx);
+		if (!currenttile())
+			return;
+		auto& imgdata = currenttile()->data;
+		for (int yy = 0; yy < state.tileset.tilew; yy++)
+		for (int xx = 0; xx < state.tileset.tilew; xx++) {
+			int palindex = imgdata.at(yy * state.tileset.tilew + xx);
 			auto col = ARQ16.getcolor(palindex);
 			if (palindex != state.palette.transparent)
 				DrawRectangle(xoff+x + xx*zoom, yoff+y + yy*zoom, zoom, zoom, col);
@@ -187,11 +189,11 @@ struct PixelGrid : UIComponent {
 	}
 
 	int click(int xoff, int yoff, int btn) {
-		if (!collide(xoff, yoff))
+		if (!collide(xoff, yoff) || !currenttile())
 			return false;
 		int px = (xoff - x) / zoom, py = (yoff - y) / zoom;
-		int pxpos = py * imgwidth + px;
-		imgdata.at(pxpos) = btn == 2 ? state.color2 : state.color1;
+		int pxpos = py * state.tileset.tilew + px;
+		currenttile()->data.at(pxpos) = btn == 2 ? state.color2 : state.color1;
 		return true;
 	}
 };

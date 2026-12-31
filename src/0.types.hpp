@@ -45,6 +45,7 @@ struct State {
 	inline static Palette palette;
 	inline static Tileset tileset;
 	int color1 = 0, color2 = 1;
+	int tile1 = 0;
 	void reset() {
 		palette = ARQ16;
 		tileset = {};
