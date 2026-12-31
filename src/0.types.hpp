@@ -1,0 +1,33 @@
+#pragma once
+#include "dmapper.hpp"
+
+// === Consts ===
+const int
+	SCREEN_PADDING = 2;
+const Color
+	PANELBG     = BLUE,
+	PANELBGGRAY = DARKGRAY;
+
+
+// === Palette Type ===
+struct Palette {
+	string name, info;
+	vector<uint32_t> colors;
+	int transparent = -1;
+	Color getcolor(int index) {
+		uint32_t c = colors.at(index);
+		return Color{ uint8_t(c>>16), uint8_t((c>>8)&0xff), uint8_t(c&0xff), 255 };
+	}
+};
+Palette ARQ16 = { "ARQ16", "By ENDESGA", {
+	0xffffff, 0xffd19d, 0xaeb5bd, 0x4d80c9, 0xe93841, 0x100820, 0x511e43, 0x054494,
+	0xf1892d, 0x823e2c, 0xffa9a9, 0x5ae150, 0xffe947, 0x7d3ebf, 0xeb6c82, 0x1e8a4c } };
+
+
+// === Game State Type ===
+struct State {
+	inline static Palette palette;
+	void reset() {
+		palette = ARQ16;
+	}
+};
