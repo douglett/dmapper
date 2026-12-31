@@ -164,6 +164,9 @@ struct PixelGrid : UIComponent {
 
 	PixelGrid() {
 		imgdata.resize(imgwidth * imgheight, 0);
+	}
+
+	void refresh() {
 		width  = zoom * imgwidth;
 		height = zoom * imgheight;
 	}
@@ -191,12 +194,15 @@ struct PixelGrid : UIComponent {
 
 // === Drawing Panel ===
 struct DrawPanel : UIComponent {
+	const int ZOOM_MAX = 20;
 	shared_ptr<PixelGrid> pixelgrid = make_shared<PixelGrid>();
 	int drawing = 0;
 
 	DrawPanel() {
 		bg->color = COL_BGGRAY;
 		pixelgrid->id = "pixelgrid";
+		pixelgrid->zoom = ZOOM_MAX;
+		pixelgrid->refresh();
 		append(pixelgrid);
 	}
 
@@ -222,5 +228,16 @@ struct DrawPanel : UIComponent {
 		if (!drawing)
 			return false;
 		return pixelgrid->click(xoff - x, yoff - y, drawing);
+	}
+
+	int mousescroll(int xoff, int yoff, int dir) {
+		if (!dir || !collide(xoff, yoff))
+			return false;
+		if (dir >= 1)
+			pixelgrid->zoom = min(ZOOM_MAX, pixelgrid->zoom+1);
+		else if (dir <= -1)
+			pixelgrid->zoom = max(1, pixelgrid->zoom-1);
+		pixelgrid->refresh();
+		return true;
 	}
 };

@@ -42,7 +42,7 @@ void mainloop() {
 	state.reset();
 	paletteselector.refresh();
 
-	Vector2 mpos = { 0, 0 };
+	Vector2 mpos, mwheel;
 
 	while (!gfx.shouldquit()) {
 		ClearBackground(BLACK);
@@ -53,6 +53,7 @@ void mainloop() {
 		state.modctrl = IsKeyDown(KEY_LEFT_CONTROL) || IsKeyDown(KEY_RIGHT_CONTROL);
 		
 		mpos = GetMousePosition();
+		mwheel = GetMouseWheelMoveV();
 		// mouse hold actions
 		if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
 			drawpanel.mousedown(mpos.x, mpos.y, 1);
@@ -69,6 +70,10 @@ void mainloop() {
 		}
 		else if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT)) {
 			paletteselector.click(mpos.x, mpos.y, 2);
+		}
+		// mouse wheel actions
+		if (mwheel.y) {
+			drawpanel.mousescroll(mpos.x, mpos.y, mwheel.y);
 		}
 		// mouse move actions
 		drawpanel.mousemove(mpos.x, mpos.y);
