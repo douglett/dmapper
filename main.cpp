@@ -47,12 +47,13 @@ void mainloop() {
 	while (!gfx.shouldquit()) {
 		ClearBackground(BLACK);
 
-		// interface actions
+		// interface keys
 		if (IsKeyDown(KEY_Q))
 			break;
+		state.modctrl = IsKeyDown(KEY_LEFT_CONTROL) || IsKeyDown(KEY_RIGHT_CONTROL);
 		
-		// click actions
 		mpos = GetMousePosition();
+		// mouse hold actions
 		if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
 			drawpanel.mousedown(mpos.x, mpos.y, 1);
 		} else if (IsMouseButtonDown(MOUSE_BUTTON_RIGHT)) {
@@ -60,13 +61,17 @@ void mainloop() {
 		} else {
 			drawpanel.mouseup(mpos.x, mpos.y);
 		}
-		drawpanel.mousemove(mpos.x, mpos.y);
+		// mouse click actions
 		if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
-			printf("click: %d, %d\n", int(mpos.x), int(mpos.y));
+			// printf("click: %d, %d\n", int(mpos.x), int(mpos.y));
 			tileselector.click(mpos.x, mpos.y);
-			paletteselector.click(mpos.x, mpos.y);
-			// drawpanel.click(mpos.x, mpos.y);
+			paletteselector.click(mpos.x, mpos.y, 1);
 		}
+		else if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT)) {
+			paletteselector.click(mpos.x, mpos.y, 2);
+		}
+		// mouse move actions
+		drawpanel.mousemove(mpos.x, mpos.y);
 			
 		// draw
 		layout();

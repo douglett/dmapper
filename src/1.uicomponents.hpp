@@ -103,14 +103,15 @@ struct PaletteSelector : UIComponent {
 		transparentbox->color = COL_HIGHLIGHT3;
 		append(transparentbox);
 
-		selectbox1->id = "selectbox1";
-		selectbox1->width = selectbox1->height = tilew + pad*2;
-		selectbox1->color = COL_HIGHLIGHT;
-		append(selectbox1);
 		selectbox2->id = "selectbox2";
 		selectbox2->width = selectbox2->height = tilew + pad*2;
 		selectbox2->color = COL_HIGHLIGHT2;
 		append(selectbox2);
+
+		selectbox1->id = "selectbox1";
+		selectbox1->width = selectbox1->height = tilew + pad*2;
+		selectbox1->color = COL_HIGHLIGHT;
+		append(selectbox1);
 
 		refresh();
 	}
@@ -138,14 +139,16 @@ struct PaletteSelector : UIComponent {
 		UIComponent::paint(xoff, yoff);
 	}
 
-	int click(int xoff, int yoff) {
+	int click(int xoff, int yoff, int btn) {
 		for (auto c : children)
 			if (auto box = dynamic_pointer_cast<ColorBox>(c))
 				if (box->collide(xoff - x, yoff - y)) {
-					if (IsKeyDown(KEY_LEFT_CONTROL) || IsKeyDown(KEY_RIGHT_CONTROL))
+					if (btn == 1 && state.modctrl)
 						transparent = box->index;
-					else
+					else if (btn == 1)
 						selected1 = box->index;
+					else if (btn == 2)
+						selected2 = box->index;
 					return true;
 				}
 		return false;

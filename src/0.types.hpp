@@ -29,6 +29,7 @@ Palette ARQ16 = { "ARQ16", "By ENDESGA", {
 
 // === Game State Type ===
 struct State {
+	bool modctrl = false;
 	inline static Palette palette;
 	void reset() {
 		palette = ARQ16;
