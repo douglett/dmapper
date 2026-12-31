@@ -18,7 +18,7 @@ struct Palette {
 	vector<uint32_t> colors;
 	int transparent = -1;
 	Color getcolor(int index) {
-		if (index == transparent)
+		if (index < 0 || index >= (int)colors.size() || index == transparent)
 			return BLANK;
 		uint32_t c = colors.at(index);
 		return Color{ uint8_t(c>>16), uint8_t((c>>8)&0xff), uint8_t(c&0xff), 255 };
@@ -32,7 +32,7 @@ Palette ARQ16 = { "ARQ16", "By ENDESGA", {
 // === Tileset Type ===
 struct Tileset {
 	struct Tile { vector<uint8_t> data; };
-	static const int tilew = 16;
+	int tilew = 16;
 	vector<Tile> tiles;
 	void add() {
 		auto& tile = tiles.emplace_back(Tile{});

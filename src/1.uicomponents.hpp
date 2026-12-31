@@ -42,7 +42,7 @@ struct TitleBar : UIComponent {
 
 // === Tile Preview Box ===
 struct TilePreview : UIComponent {
-	int index = 0, tsize = 16, scale = 2;
+	int index = 0, scale = 2;
 	
 	TilePreview() {
 		id = "tilepreview";
@@ -50,7 +50,7 @@ struct TilePreview : UIComponent {
 	}
 
 	virtual void paint(int xoff, int yoff) {
-		width = height = tsize * scale;
+		width = height = state.tileset.tilew * scale;
 		UIComponent::paint(xoff, yoff);
 		// draw tile pixel data directly
 		if (index >= (int)state.tileset.tiles.size())
@@ -68,15 +68,14 @@ struct TilePreview : UIComponent {
 
 // === Tile Selector Panel ===
 struct TileSelector : UIComponent {
-	const int scale = 2, tilew = 16;
+	const int scale = 2;
 	shared_ptr<ShapeRectangle> selectbox = make_shared<ShapeRectangle>();
 
 	TileSelector() {
-		width  = (1 + (tilew+1) * 8) * scale;
-		height = 100;
+		width = height = 100;
 
 		selectbox->id = "selectbox";
-		selectbox->width = selectbox->height = (tilew + 2) * scale;
+		selectbox->width = selectbox->height = 16 * scale;
 		selectbox->color = COL_HIGHLIGHT;
 		append(selectbox);
 
@@ -84,6 +83,9 @@ struct TileSelector : UIComponent {
 	}
 
 	void refresh() {
+		auto tilew = state.tileset.tilew;
+		width = (1 + (tilew + 1) * 8) * scale;
+		selectbox->width = selectbox->height = (tilew + 2) * scale;
 		remove("tilepreview");
 		for (int i = 0; i < (int)state.tileset.tiles.size(); i++) {
 			auto box = make_shared<TilePreview>();
@@ -95,7 +97,7 @@ struct TileSelector : UIComponent {
 	}
 
 	virtual void paint(int xoff, int yoff) {
-		selectbox->x = state.tile1 * (tilew+1) * 2;
+		selectbox->x = state.tile1 * (state.tileset.tilew + 1) * 2;
 		UIComponent::paint(xoff, yoff);
 	}
 

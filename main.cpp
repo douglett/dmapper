@@ -49,7 +49,7 @@ void mainloop() {
 		ClearBackground(BLACK);
 
 		// interface keys
-		if (IsKeyDown(KEY_Q))
+		if (IsKeyPressed(KEY_Q))
 			break;
 		state.modctrl = IsKeyDown(KEY_LEFT_CONTROL) || IsKeyDown(KEY_RIGHT_CONTROL);
 		
