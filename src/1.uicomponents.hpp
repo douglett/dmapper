@@ -13,6 +13,9 @@ struct UIComponent : Container {
 		append(bg);
 	}
 
+	virtual void reflow() {}
+	virtual void refresh() {}
+
 	virtual void paint(int xoff, int yoff) {
 		if (!visible)  return;
 		bg->x = bg->y = 0;
@@ -86,7 +89,7 @@ struct TileSelector : UIComponent {
 		refresh();
 	}
 
-	void refresh() {
+	virtual void refresh() {
 		auto tilew = state.tileset.tilew;
 		width = (1 + (tilew + 1) * 8) * scale;
 		selectbox->width = selectbox->height = (tilew + 2) * scale;
@@ -147,7 +150,7 @@ struct MapSelector : UIComponent {
 		refresh();
 	}
 
-	void refresh() {
+	virtual void refresh() {
 		remove("mapline");
 		for (int i = 0; i < (int)state.tilemaps.maps.size(); i++) {
 			auto box = make_shared<MapSelectLine>();
@@ -210,7 +213,7 @@ struct PaletteSelector : UIComponent {
 		refresh();
 	}
 
-	void refresh() {
+	virtual void refresh() {
 		remove("color");
 		const int pad = SCREEN_PADDING;
 		for (size_t i = 0; i < state.palette.colors.size(); i++) {
@@ -257,8 +260,8 @@ struct PaletteSelector : UIComponent {
 struct PixelGrid : UIComponent {
 	int zoom = 10;
 
-	void refresh() {
-		width  = height = zoom * state.tileset.tilew;
+	virtual void reflow() {
+		width = height = zoom * state.tileset.tilew;
 	}
 
 	Tileset::Tile* currenttile() {
@@ -299,12 +302,12 @@ struct DrawPanel : UIComponent {
 		bg->color = COL_BGGRAY;
 		pixelgrid->id = "pixelgrid";
 		pixelgrid->zoom = ZOOM_MAX;
-		pixelgrid->refresh();
 		append(pixelgrid);
 	}
 
 	virtual void paint(int xoff, int yoff) {
 		if (!visible)  return;
+		pixelgrid->reflow();
 		pixelgrid->x = (width  - pixelgrid->width ) / 2;
 		pixelgrid->y = (height - pixelgrid->height) / 2;
 		UIComponent::paint(xoff, yoff);
@@ -336,21 +339,50 @@ struct DrawPanel : UIComponent {
 			pixelgrid->zoom = min(ZOOM_MAX, pixelgrid->zoom+1);
 		else if (dir <= -1)
 			pixelgrid->zoom = max(1, pixelgrid->zoom-1);
-		pixelgrid->refresh();
 		return true;
 	}
 };
 
+
+// === Map Grid ===
+struct MapGrid : UIComponent {
+	int zoom = 1;
+
+	virtual void reflow() {
+		if (!currentmap())
+			return width = height = 0, void();
+		auto& tmap = *currentmap();
+		width  = tmap.width  * state.tileset.tilew * zoom;
+		height = tmap.height * state.tileset.tilew * zoom;
+	}
+
+	Tilemap* currentmap() {
+		if (state.map1 < (int)state.tilemaps.maps.size())
+			return &state.tilemaps.maps.at(state.map1);
+		return NULL;
+	}
+};
+
+
+// === Map Panel ===
 struct MapPanel : UIComponent {
 	const int ZOOM_MAX = 20;
-	// shared_ptr<PixelGrid> pixelgrid = make_shared<PixelGrid>();
+	shared_ptr<MapGrid> mapgrid = make_shared<MapGrid>();
 	int drawing = 0;
 
 	MapPanel() {
 		visible = false;
 		bg->color = COL_BGGRAY;
-		refresh();
+		append(mapgrid);
 	}
 
-	void refresh() {}
+	virtual void refresh() {
+		printf("Rebuilding tileset...\n");
+	}
+
+	virtual void paint(int xoff, int yoff) {
+		if (!visible)  return;
+		mapgrid->reflow();
+		UIComponent::paint(xoff, yoff);
+	}
 };

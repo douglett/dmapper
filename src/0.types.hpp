@@ -72,7 +72,7 @@ struct State {
 		tileset.add();
 		tileset.add();
 		tilemaps.add("map1", 20, 20);
-		tilemaps.add("map2", 20, 20);
+		tilemaps.add("map2", 10, 10);
 		tilemaps.add("map3", 20, 20);
 		tilemaps.add("map4", 20, 20);
 		tilemaps.add("map5", 20, 20);

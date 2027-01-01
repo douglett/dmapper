@@ -69,6 +69,9 @@ void mainloop() {
 			paletteselector.visible = !paletteselector.visible;
 			drawpanel.visible       = !drawpanel.visible;
 			mappanel.visible        = !mappanel.visible;
+			paletteselector.refresh();
+			drawpanel.refresh();
+			mappanel.refresh();
 		}
 		state.modctrl = IsKeyDown(KEY_LEFT_CONTROL) || IsKeyDown(KEY_RIGHT_CONTROL);
 		
