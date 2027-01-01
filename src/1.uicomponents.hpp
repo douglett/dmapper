@@ -316,7 +316,7 @@ struct DrawPanel : UIComponent {
 	}
 
 	int mousedown(int xoff, int yoff, int btn) {
-		if (!visible || !collide(xoff, yoff))
+		if (!visible || !collide(xoff, yoff) || drawing)
 			return false;
 		drawing = btn;
 		return true;
@@ -394,7 +394,7 @@ struct MapGrid : UIComponent {
 		int tx = (xoff - x) / (tilew * zoom);
 		int ty = (yoff - y) / (tilew * zoom);
 		int tpos = ty * tmap.width + tx;
-		printf("clicked: %d %d - %d\n", tx, ty, tpos);
+		// printf("clicked: %d %d - %d\n", tx, ty, tpos);
 		tmap.data.at(tpos) = state.tile1;
 		return true;
 	}
@@ -407,6 +407,7 @@ struct MapPanel : UIComponent {
 	shared_ptr<MapGrid> mapgrid = make_shared<MapGrid>();
 	Texture2D texture;
 	int drawing = 0;
+	Vector2 panstartgrid, panstartmouse;
 
 	MapPanel() {
 		visible = false;
@@ -448,9 +449,12 @@ struct MapPanel : UIComponent {
 	}
 
 	int mousedown(int xoff, int yoff, int btn) {
-		if (!visible || !collide(xoff, yoff))
+		if (!visible || !collide(xoff, yoff) || drawing)
 			return false;
 		drawing = btn;
+		if (drawing == 3)
+			panstartgrid  = { mapgrid->x, mapgrid->y },
+			panstartmouse = { xoff - x, yoff - y };
 		return true;
 	}
 
@@ -462,7 +466,13 @@ struct MapPanel : UIComponent {
 	int mousemove(int xoff, int yoff) {
 		if (!visible || !drawing)
 			return false;
-		return mapgrid->click(xoff - x, yoff - y, drawing);
+		else if (drawing == 3) {
+			mapgrid->x = panstartgrid.x + ((xoff - x) - panstartmouse.x);
+			mapgrid->y = panstartgrid.y + ((yoff - y) - panstartmouse.y);
+			return true;
+		}
+		else
+			return mapgrid->click(xoff - x, yoff - y, drawing);
 	}
 
 	int mousescroll(int xoff, int yoff, int dir) {

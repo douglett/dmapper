@@ -84,6 +84,8 @@ void mainloop() {
 		} else if (IsMouseButtonDown(MOUSE_BUTTON_RIGHT)) {
 			drawpanel.mousedown(mpos.x, mpos.y, 2);
 			mappanel.mousedown(mpos.x, mpos.y, 2);
+		} else if (IsMouseButtonDown(MOUSE_BUTTON_MIDDLE)) {
+			mappanel.mousedown(mpos.x, mpos.y, 3);
 		} else {
 			drawpanel.mouseup(mpos.x, mpos.y);
 			mappanel.mouseup(mpos.x, mpos.y);
