@@ -8,15 +8,21 @@ TODO
 ----
 
 - pixel draw
-	- select color from picker
-	- select transparency from picker
-	- better mouse events
-	- drag to draw
 	- cursor hover highlight
-	- scroll zoom
 	- grid view
 
-- picker
-	- select lmb color
-	- disable transparency
-	- transparency indicator
+- map draw
+	- middle mouse pan
+	- limit panning max
+	- grid view
+	- tiles index from 0, invisible tiles
+	- delete tiles
+
+- controls
+	- new tile button
+	- erase tile button
+	- reorder tile on ctrl-click
+	- new map button
+	- erase map button
+	- resize map button
+		- popup + typed input
