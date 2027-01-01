@@ -91,6 +91,7 @@ void mainloop() {
 			tileselector.click(mpos.x, mpos.y);
 			mapselector.click(mpos.x, mpos.y);
 			paletteselector.click(mpos.x, mpos.y, 1);
+			mappanel.click(mpos.x, mpos.y, 1);
 		}
 		else if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT)) {
 			paletteselector.click(mpos.x, mpos.y, 2);

@@ -322,8 +322,7 @@ struct DrawPanel : UIComponent {
 
 	int mouseup(int xoff, int yoff) {
 		drawing = 0;
-		if (!visible)  return false;
-		return collide(xoff, yoff);
+		return false;
 	}
 
 	int mousemove(int xoff, int yoff) {
@@ -367,7 +366,7 @@ struct MapGrid : UIComponent {
 		if (!visible || !currentmap())  return;
 		UIComponent::paint(xoff, yoff);
 		// get tile data and setup
-		auto tmap = *currentmap();
+		auto& tmap = *currentmap();
 		int tilew = state.tileset.tilew;
 		int tile = 0;
 		Vector2   origin = { 0, 0 };
@@ -377,19 +376,31 @@ struct MapGrid : UIComponent {
 		for (int yy = 0; yy < tmap.height; yy++)
 		for (int xx = 0; xx < tmap.width;  xx++) {
 			tile = tmap.data.at(yy * tmap.width + xx);
-			src.x = tile % 8;
-			src.y = tile / 8;
+			src.x = (tile % 8) * tilew;
+			src.y = (tile / 8) * tilew;
 			dst.x = xoff + x + xx*tilew*zoom;
 			dst.y = yoff + y + yy*tilew*zoom;
 			DrawTexturePro(texture, src, dst, origin, 0, WHITE);
 		}
+	}
+
+	int click(int xoff, int yoff, int btn) {
+		if (!visible || !collide(xoff, yoff) || !currentmap())
+			return false;
+		auto& tmap = *currentmap();
+		int tx = (xoff - x) / tmap.width  / zoom;
+		int ty = (yoff - y) / tmap.height / zoom;
+		int tpos = ty * tmap.width + tx;
+		printf("clicked: %d %d - %d\n", tx, ty, tpos);
+		tmap.data.at(tpos) = state.tile1;
+		return true;
 	}
 };
 
 
 // === Map Panel ===
 struct MapPanel : UIComponent {
-	const int ZOOM_MAX = 20;
+	const int ZOOM_MAX = 10;
 	shared_ptr<MapGrid> mapgrid = make_shared<MapGrid>();
 	Texture2D texture;
 	int drawing = 0;
@@ -431,5 +442,11 @@ struct MapPanel : UIComponent {
 		mapgrid->reflow();
 		UIComponent::paint(xoff, yoff);
 		// DrawTextureEx(texture, { xoff+x+5, yoff+y+5 }, 0, 2, WHITE);
+	}
+
+	int click(int xoff, int yoff, int btn) {
+		if (!visible || !collide(xoff, yoff))
+			return false;
+		return mapgrid->click(xoff - x, yoff - y, btn);
 	}
 };
