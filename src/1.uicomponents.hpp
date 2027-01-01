@@ -368,6 +368,7 @@ struct MapGrid : UIComponent {
 struct MapPanel : UIComponent {
 	const int ZOOM_MAX = 20;
 	shared_ptr<MapGrid> mapgrid = make_shared<MapGrid>();
+	Texture2D texture;
 	int drawing = 0;
 
 	MapPanel() {
@@ -378,11 +379,33 @@ struct MapPanel : UIComponent {
 
 	virtual void refresh() {
 		printf("Rebuilding tileset...\n");
+		UnloadTexture(texture);
+		// create new image for drawing
+		int tw = state.tileset.tilew * 8;
+		int th = state.tileset.tilew * ceil(state.tileset.tiles.size() / 8.0);
+		Image img = GenImageColor(tw, th, BLACK);
+		// draw tiles to image
+		int tilew = state.tileset.tilew;
+		for (size_t tt = 0; tt < state.tileset.tiles.size(); tt++) {
+			auto& tile = state.tileset.tiles.at(tt);
+			int ypos = (tt / 8) * tilew;
+			int xpos = (tt % 8) * tilew;
+			for (int yy = 0; yy < tilew; yy++)
+			for (int xx = 0; xx < tilew; xx++) {
+				int palindex = tile.data.at(yy * tilew + xx);
+				auto col = state.palette.getcolor(palindex);
+				ImageDrawPixel(&img, xpos + xx, ypos + yy, col);
+			}
+		}
+		// create texture
+		texture = LoadTextureFromImage(img);
+		UnloadImage(img);
 	}
 
 	virtual void paint(int xoff, int yoff) {
 		if (!visible)  return;
 		mapgrid->reflow();
 		UIComponent::paint(xoff, yoff);
+		DrawTextureEx(texture, { xoff+x+5, yoff+y+5 }, 0, 2, WHITE);
 	}
 };
