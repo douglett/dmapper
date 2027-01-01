@@ -80,10 +80,13 @@ void mainloop() {
 		// mouse hold actions
 		if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
 			drawpanel.mousedown(mpos.x, mpos.y, 1);
+			mappanel.mousedown(mpos.x, mpos.y, 1);
 		} else if (IsMouseButtonDown(MOUSE_BUTTON_RIGHT)) {
 			drawpanel.mousedown(mpos.x, mpos.y, 2);
+			mappanel.mousedown(mpos.x, mpos.y, 2);
 		} else {
 			drawpanel.mouseup(mpos.x, mpos.y);
+			mappanel.mouseup(mpos.x, mpos.y);
 		}
 		// mouse click actions
 		if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
@@ -91,7 +94,6 @@ void mainloop() {
 			tileselector.click(mpos.x, mpos.y);
 			mapselector.click(mpos.x, mpos.y);
 			paletteselector.click(mpos.x, mpos.y, 1);
-			mappanel.click(mpos.x, mpos.y, 1);
 		}
 		else if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT)) {
 			paletteselector.click(mpos.x, mpos.y, 2);
@@ -99,9 +101,11 @@ void mainloop() {
 		// mouse wheel actions
 		if (mwheel.y) {
 			drawpanel.mousescroll(mpos.x, mpos.y, mwheel.y);
+			mappanel.mousescroll(mpos.x, mpos.y, mwheel.y);
 		}
 		// mouse move actions
 		drawpanel.mousemove(mpos.x, mpos.y);
+		mappanel.mousemove(mpos.x, mpos.y);
 			
 		// draw
 		layout();

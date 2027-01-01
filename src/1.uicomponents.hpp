@@ -403,7 +403,7 @@ struct MapGrid : UIComponent {
 
 // === Map Panel ===
 struct MapPanel : UIComponent {
-	const int ZOOM_MAX = 10;
+	const int ZOOM_MAX = 6;
 	shared_ptr<MapGrid> mapgrid = make_shared<MapGrid>();
 	Texture2D texture;
 	int drawing = 0;
@@ -447,9 +447,31 @@ struct MapPanel : UIComponent {
 		// DrawTextureEx(texture, { xoff+x+5, yoff+y+5 }, 0, 2, WHITE);
 	}
 
-	int click(int xoff, int yoff, int btn) {
+	int mousedown(int xoff, int yoff, int btn) {
 		if (!visible || !collide(xoff, yoff))
 			return false;
-		return mapgrid->click(xoff - x, yoff - y, btn);
+		drawing = btn;
+		return true;
+	}
+
+	int mouseup(int xoff, int yoff) {
+		drawing = 0;
+		return false;
+	}
+
+	int mousemove(int xoff, int yoff) {
+		if (!visible || !drawing)
+			return false;
+		return mapgrid->click(xoff - x, yoff - y, drawing);
+	}
+
+	int mousescroll(int xoff, int yoff, int dir) {
+		if (!visible || !dir || !collide(xoff, yoff))
+			return false;
+		if (dir >= 1)
+			mapgrid->zoom = min(ZOOM_MAX, mapgrid->zoom+1);
+		else if (dir <= -1)
+			mapgrid->zoom = max(1, mapgrid->zoom-1);
+		return true;
 	}
 };
