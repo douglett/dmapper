@@ -272,6 +272,8 @@ struct PixelGrid : UIComponent {
 
 	virtual void paint(int xoff, int yoff) {
 		if (!visible || !currenttile())  return;
+		// UIComponent::paint(xoff, yoff);
+		// draw image as a grid of rectangles
 		auto& imgdata = currenttile()->data;
 		for (int yy = 0; yy < state.tileset.tilew; yy++)
 		for (int xx = 0; xx < state.tileset.tilew; xx++) {
@@ -364,7 +366,7 @@ struct MapGrid : UIComponent {
 
 	virtual void paint(int xoff, int yoff) {
 		if (!visible || !currentmap())  return;
-		UIComponent::paint(xoff, yoff);
+		// UIComponent::paint(xoff, yoff);
 		// get tile data and setup
 		auto& tmap = *currentmap();
 		int tilew = state.tileset.tilew;
@@ -387,9 +389,10 @@ struct MapGrid : UIComponent {
 	int click(int xoff, int yoff, int btn) {
 		if (!visible || !collide(xoff, yoff) || !currentmap())
 			return false;
+		int tilew = state.tileset.tilew;
 		auto& tmap = *currentmap();
-		int tx = (xoff - x) / tmap.width  / zoom;
-		int ty = (yoff - y) / tmap.height / zoom;
+		int tx = (xoff - x) / (tilew * zoom);
+		int ty = (yoff - y) / (tilew * zoom);
 		int tpos = ty * tmap.width + tx;
 		printf("clicked: %d %d - %d\n", tx, ty, tpos);
 		tmap.data.at(tpos) = state.tile1;

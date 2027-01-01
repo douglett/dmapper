@@ -34,9 +34,9 @@ struct Tileset {
 	struct Tile { vector<uint8_t> data; };
 	int tilew = 16;
 	vector<Tile> tiles;
-	void add() {
+	void add(uint32_t col) {
 		auto& tile = tiles.emplace_back(Tile{});
-		tile.data.resize(tilew*tilew, 0);
+		tile.data.resize(tilew*tilew, col);
 	}
 };
 
@@ -69,8 +69,8 @@ struct State {
 		palette = ARQ16;
 		tileset = {};
 		tilemaps = {};
-		tileset.add();
-		tileset.add();
+		tileset.add(0);
+		tileset.add(3);
 		tilemaps.add("map1", 20, 20);
 		tilemaps.add("map2", 10, 10);
 		tilemaps.add("map3", 20, 20);
