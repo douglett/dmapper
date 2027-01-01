@@ -346,7 +346,8 @@ struct DrawPanel : UIComponent {
 
 // === Map Grid ===
 struct MapGrid : UIComponent {
-	int zoom = 1;
+	Texture texture;
+	int zoom = 2;
 
 	virtual void reflow() {
 		if (!currentmap())
@@ -360,6 +361,28 @@ struct MapGrid : UIComponent {
 		if (state.map1 < (int)state.tilemaps.maps.size())
 			return &state.tilemaps.maps.at(state.map1);
 		return NULL;
+	}
+
+	virtual void paint(int xoff, int yoff) {
+		if (!visible || !currentmap())  return;
+		UIComponent::paint(xoff, yoff);
+		// get tile data and setup
+		auto tmap = *currentmap();
+		int tilew = state.tileset.tilew;
+		int tile = 0;
+		Vector2   origin = { 0, 0 };
+		Rectangle src = { 0, 0, float(tilew), float(tilew) };
+		Rectangle dst = { 0, 0, float(tilew*zoom), float(tilew*zoom) };
+		// paint the map with zoom factor
+		for (int yy = 0; yy < tmap.height; yy++)
+		for (int xx = 0; xx < tmap.width;  xx++) {
+			tile = tmap.data.at(yy * tmap.width + xx);
+			src.x = tile % 8;
+			src.y = tile / 8;
+			dst.x = xoff + x + xx*tilew*zoom;
+			dst.y = yoff + y + yy*tilew*zoom;
+			DrawTexturePro(texture, src, dst, origin, 0, WHITE);
+		}
 	}
 };
 
@@ -399,6 +422,7 @@ struct MapPanel : UIComponent {
 		}
 		// create texture
 		texture = LoadTextureFromImage(img);
+		mapgrid->texture = texture;
 		UnloadImage(img);
 	}
 
@@ -406,6 +430,6 @@ struct MapPanel : UIComponent {
 		if (!visible)  return;
 		mapgrid->reflow();
 		UIComponent::paint(xoff, yoff);
-		DrawTextureEx(texture, { xoff+x+5, yoff+y+5 }, 0, 2, WHITE);
+		// DrawTextureEx(texture, { xoff+x+5, yoff+y+5 }, 0, 2, WHITE);
 	}
 };
