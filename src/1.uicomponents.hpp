@@ -169,10 +169,9 @@ struct TileSelector : UIComponent {
 		}
 	}
 
-	virtual void paint(int xoff, int yoff) {
-		if (!visible)  return;
+	virtual void reflow() {
 		selectbox->x = state.tile1 * (state.tileset.tilew + 1) * 2;
-		UIComponent::paint(xoff, yoff);
+		UIComponent::reflow();
 	}
 
 	int click(int xoff, int yoff) {
@@ -229,12 +228,11 @@ struct MapSelector : UIComponent {
 		}
 	}
 
-	virtual void paint(int xoff, int yoff) {
-		if (!visible)  return;
+	virtual void reflow() {
 		for (auto p : children)
 			if (auto mline = dynamic_pointer_cast<MapSelectLine>(p))
 				mline->width = width - pad*2;
-		UIComponent::paint(xoff, yoff);
+		UIComponent::reflow();
 	}
 
 	int click(int xoff, int yoff) {
@@ -294,14 +292,13 @@ struct PaletteSelector : UIComponent {
 		}
 	}
 
-	virtual void paint(int xoff, int yoff) {
-		if (!visible)  return;
+	virtual void reflow() {
 		const int pad = SCREEN_PADDING;
 		transparentbox->x = state.palette.transparent * (tilew + pad) + tilew/2 + pad;
 		transparentbox->color = state.palette.transparent == -1 ? BLANK : COL_HIGHLIGHT3;
 		selectbox1->x = state.color1 * (tilew + pad);
 		selectbox2->x = state.color2 * (tilew + pad);
-		UIComponent::paint(xoff, yoff);
+		UIComponent::reflow();
 	}
 
 	int click(int xoff, int yoff, int btn) {
