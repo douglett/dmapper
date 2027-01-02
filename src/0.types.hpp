@@ -36,14 +36,14 @@ struct Tileset {
 	int tilew = 16;
 	vector<Tile> tiles;
 	bool dirty = true;
-	
-	void add(uint32_t col) {
+
+	void add(uint32_t col = 0) {
 		auto& tile = tiles.emplace_back(Tile{});
 		tile.data.resize(tilew*tilew, col);
 		dirty = true;
 	}
-	void remove(uint32_t index) {
-		if (index < 0 || index >= tiles.size())
+	void remove(int index) {
+		if (index < 0 || index >= (int)tiles.size())
 			return;
 		tiles.erase(tiles.begin() + index);
 		dirty = true;
@@ -59,9 +59,18 @@ struct Tilemap {
 };
 struct TilemapList {
 	vector<Tilemap> maps;
-	void add(string tname, int w, int h) {
-		auto& m = maps.emplace_back(Tilemap{ tname, w, h });
+	bool dirty = true;
+
+	void add() {
+		auto& m = maps.emplace_back(Tilemap{ "map"+to_string(maps.size()+1), 10, 10 });
 		m.data.resize(m.width * m.height, 0);
+		dirty = true;
+	}
+	void remove(int index) {
+		if (index < 0 || index >= (int)maps.size())
+			return;
+		maps.erase(maps.begin() + index);
+		dirty = true;
 	}
 };
 
@@ -81,12 +90,9 @@ struct State {
 		tilemaps = {};
 		tileset.add(0);
 		tileset.add(3);
-		tilemaps.add("map1", 20, 20);
-		tilemaps.add("map2", 10, 10);
-		tilemaps.add("map3", 20, 20);
-		tilemaps.add("map4", 20, 20);
-		tilemaps.add("map5", 20, 20);
-		tilemaps.add("map6", 20, 20);
+		tilemaps.add();
+		tilemaps.add();
+		tilemaps.add();
 	}
 };
 

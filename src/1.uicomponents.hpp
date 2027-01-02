@@ -175,7 +175,6 @@ struct TileSelector : UIComponent {
 		selectbox->width = selectbox->height = (tilew + 2) * scale;
 		
 		reflow();
-		buttons->reflow();
 		int yy = buttons->y + buttons->height + SCREEN_PADDING;
 		selectbox->y = yy - SCREEN_PADDING;
 		
@@ -191,6 +190,7 @@ struct TileSelector : UIComponent {
 
 	virtual void reflow() {
 		int pad = SCREEN_PADDING;
+		buttons->reflow();
 		buttons->x = width - buttons->width - pad;
 		buttons->y = pad;
 		selectbox->x = state.tile1 * (state.tileset.tilew + 1) * 2;
@@ -200,11 +200,10 @@ struct TileSelector : UIComponent {
 
 	int click(int xoff, int yoff, int btn) {
 		// click buttons
-		if (buttons->collide(xoff - x, yoff - y)) {
-			int bindex = buttons->click(xoff - x, yoff - y, btn);
-			printf("tileselector btn %d\n", bindex);
+		if (int bindex = buttons->click(xoff - x, yoff - y, btn)) {
+			// printf("tileselector btn %d\n", bindex);
 			if (bindex == 1)
-				state.tileset.add(0);
+				state.tileset.add();
 			else if (bindex == 2 && state.modctrl)
 				state.tileset.remove(state.tile1);
 			return true;
@@ -244,20 +243,26 @@ struct MapSelectLine : UIComponent {
 // === Map Select Panel ===
 struct MapSelector : UIComponent {
 	static const int pad = SCREEN_PADDING;
+	shared_ptr<ButtonDrawer> buttons = make_shared<ButtonDrawer>();
 
 	MapSelector() {
 		width  = 100;
 		height = 200;
+		buttons->setbuttons({ "new", "del" });
+		append(buttons);
 		refresh();
 	}
 
 	virtual void refresh() {
+		reflow();
+		int yy = buttons->y + buttons->height + pad;
+
 		remove("mapline");
 		for (int i = 0; i < (int)state.tilemaps.maps.size(); i++) {
 			auto box = make_shared<MapSelectLine>();
 			box->id = "mapline";
 			box->x = pad;
-			box->y = pad + i * (box->height + pad);
+			box->y = yy + i * (box->height + pad);
 			box->index = i;
 			box->name = state.tilemaps.maps.at(i).name;
 			append(box);
@@ -265,13 +270,26 @@ struct MapSelector : UIComponent {
 	}
 
 	virtual void reflow() {
+		buttons->reflow();
+		buttons->x = width - buttons->width - pad;
+		buttons->y = pad;
+
 		for (auto p : children)
 			if (auto mline = dynamic_pointer_cast<MapSelectLine>(p))
 				mline->width = width - pad*2;
 		UIComponent::reflow();
 	}
 
-	int click(int xoff, int yoff) {
+	int click(int xoff, int yoff, int btn) {
+		// button click
+		if (int index = buttons->click(xoff - x, yoff - y, btn)) {
+			if (index == 1)
+				state.tilemaps.add();
+			else if (index == 2 && state.modctrl)
+				state.tilemaps.remove(state.map1);
+			return true;
+		}
+		// map row click
 		for (auto p : children)
 			if (auto mline = dynamic_pointer_cast<MapSelectLine>(p))
 				if (mline->collide(xoff - x, yoff - y))

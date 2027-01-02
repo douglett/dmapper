@@ -66,8 +66,12 @@ void mainloop() {
 		if (state.tileset.dirty) {
 			state.tile1 = min(state.tile1, max(0, (int)state.tileset.tiles.size()-1));
 			tileselector.refresh();
-			mapselector.refresh();
 			state.tileset.dirty = false;
+		}
+		if (state.tilemaps.dirty) {
+			state.map1 = min(state.map1, max(0, (int)state.tilemaps.maps.size()-1));
+			mapselector.refresh();
+			state.tilemaps.dirty = false;
 		}
 
 		// interface keys
@@ -108,7 +112,7 @@ void mainloop() {
 		if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
 			// printf("click: %d, %d\n", int(mpos.x), int(mpos.y));
 			tileselector.click(mpos.x, mpos.y, 1);
-			mapselector.click(mpos.x, mpos.y);
+			mapselector.click(mpos.x, mpos.y, 1);
 			paletteselector.click(mpos.x, mpos.y, 1);
 		}
 		else if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT)) {

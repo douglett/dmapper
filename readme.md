@@ -11,10 +11,7 @@ TODO
 	- cursor hover highlight?
 
 - controls
-	- new tile button
-	- erase tile button
 	- reorder tile on ctrl-click
-	- new map button
-	- erase map button
+	- reorder map on ctrl-click
 	- resize map button
 		- popup + typed input
