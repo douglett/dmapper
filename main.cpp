@@ -62,6 +62,14 @@ void mainloop() {
 	while (!gfx.shouldquit()) {
 		ClearBackground(BLACK);
 
+		// state check
+		if (state.tileset.dirty) {
+			state.tile1 = min(state.tile1, max(0, (int)state.tileset.tiles.size()-1));
+			tileselector.refresh();
+			mapselector.refresh();
+			state.tileset.dirty = false;
+		}
+
 		// interface keys
 		if (IsKeyPressed(KEY_Q))
 			break;

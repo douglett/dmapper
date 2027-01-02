@@ -194,6 +194,7 @@ struct TileSelector : UIComponent {
 		buttons->x = width - buttons->width - pad;
 		buttons->y = pad;
 		selectbox->x = state.tile1 * (state.tileset.tilew + 1) * 2;
+		selectbox->color = state.tileset.tiles.size() == 0 ? BLANK : COL_HIGHLIGHT;
 		UIComponent::reflow();
 	}
 
@@ -202,6 +203,10 @@ struct TileSelector : UIComponent {
 		if (buttons->collide(xoff - x, yoff - y)) {
 			int bindex = buttons->click(xoff - x, yoff - y, btn);
 			printf("tileselector btn %d\n", bindex);
+			if (bindex == 1)
+				state.tileset.add(0);
+			else if (bindex == 2 && state.modctrl)
+				state.tileset.remove(state.tile1);
 			return true;
 		}
 

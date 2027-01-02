@@ -35,9 +35,18 @@ struct Tileset {
 	struct Tile { vector<uint8_t> data; };
 	int tilew = 16;
 	vector<Tile> tiles;
+	bool dirty = true;
+	
 	void add(uint32_t col) {
 		auto& tile = tiles.emplace_back(Tile{});
 		tile.data.resize(tilew*tilew, col);
+		dirty = true;
+	}
+	void remove(uint32_t index) {
+		if (index < 0 || index >= tiles.size())
+			return;
+		tiles.erase(tiles.begin() + index);
+		dirty = true;
 	}
 };
 
