@@ -29,6 +29,53 @@ struct UIComponent : Container {
 };
 
 
+// === Button ===
+struct Button : UIComponent {
+	string text;
+
+	Button() {
+		bg->color = GRAY;
+	}
+
+	virtual void paint(int xoff, int yoff) {
+		int pad = SCREEN_PADDING;
+		int len = max(1, (int)text.size());
+		auto& font = gfx.font.font();
+		width  = pad*4 + len * font.charw;
+		height = pad*2 + font.charh;
+		UIComponent::paint(xoff, yoff);
+		gfx.print(text, xoff+x+pad*2, yoff+y+pad, WHITE);
+		DrawRectangleLines(xoff+x, yoff+y, width, height, WHITE);
+	}
+};
+
+
+// === Button Drawer ===
+struct ButtonDrawer : UIComponent {
+	int optcount = 0;
+
+	ButtonDrawer(const vector<string>& options) {
+		// bg->color = RED;
+		optcount = options.size();
+		
+		int pad = SCREEN_PADDING;
+		for (int i = 0; i < optcount; i++) {
+			auto btn = make_shared<Button>();
+			btn->text = options.at(i);
+			btn->y = pad;
+			btn->x = pad + i*34;
+			append(btn);
+		}
+	}
+
+	virtual void paint(int xoff, int yoff) {
+		width  = SCREEN_PADDING + optcount*34;
+		height = SCREEN_PADDING*2 + 16;
+		UIComponent::paint(xoff, yoff);
+	}
+};
+
+
 // === Title Bar Panel ===
 struct TitleBar : UIComponent {
 	string statustext = "hello world!";
@@ -77,6 +124,7 @@ struct TilePreview : UIComponent {
 struct TileSelector : UIComponent {
 	const int scale = 2;
 	shared_ptr<ShapeRectangle> selectbox = make_shared<ShapeRectangle>();
+	shared_ptr<ButtonDrawer>   buttons;
 
 	TileSelector() {
 		width = height = 100;
@@ -85,6 +133,10 @@ struct TileSelector : UIComponent {
 		selectbox->width = selectbox->height = 16 * scale;
 		selectbox->color = COL_HIGHLIGHT;
 		append(selectbox);
+
+		buttons = make_shared<ButtonDrawer>(vector<string>{ "new", "del" });
+		buttons->x = buttons->y = 50;
+		append(buttons);
 
 		refresh();
 	}
