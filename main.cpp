@@ -99,7 +99,7 @@ void mainloop() {
 		// mouse click actions
 		if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
 			// printf("click: %d, %d\n", int(mpos.x), int(mpos.y));
-			tileselector.click(mpos.x, mpos.y);
+			tileselector.click(mpos.x, mpos.y, 1);
 			mapselector.click(mpos.x, mpos.y);
 			paletteselector.click(mpos.x, mpos.y, 1);
 		}

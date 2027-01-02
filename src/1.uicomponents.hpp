@@ -89,6 +89,18 @@ struct ButtonDrawer : UIComponent {
 		width = xx;
 		UIComponent::reflow();
 	}
+
+	int click(int xoff, int yoff, int btn) {
+		if (btn != 1)  return false;
+		int index = 0;
+		for (auto c : children)
+			if (auto btn = dynamic_pointer_cast<Button>(c)) {
+				index++;
+				if (btn->collide(xoff - x, yoff - y))
+					return index;
+			}
+		return false;
+	}
 };
 
 
@@ -185,7 +197,15 @@ struct TileSelector : UIComponent {
 		UIComponent::reflow();
 	}
 
-	int click(int xoff, int yoff) {
+	int click(int xoff, int yoff, int btn) {
+		// click buttons
+		if (buttons->collide(xoff - x, yoff - y)) {
+			int bindex = buttons->click(xoff - x, yoff - y, btn);
+			printf("tileselector btn %d\n", bindex);
+			return true;
+		}
+
+		// change selected
 		for (auto c : children) {
 			if (auto tile = dynamic_pointer_cast<TilePreview>(c))
 				if (tile->collide(xoff - x, yoff - y))
