@@ -63,10 +63,12 @@ struct ButtonDrawer : UIComponent {
 	const int pad = SCREEN_PADDING;
 	int optcount = 0;
 
-	ButtonDrawer(const vector<string>& options) {
+	ButtonDrawer() {
 		bg->color = RED;
+	}
+
+	void setbuttons(const vector<string>& options) {
 		optcount = options.size();
-		
 		for (int i = 0; i < optcount; i++) {
 			auto btn = make_shared<Button>();
 			btn->text = options.at(i);
@@ -138,7 +140,7 @@ struct TilePreview : UIComponent {
 struct TileSelector : UIComponent {
 	const int scale = 2;
 	shared_ptr<ShapeRectangle> selectbox = make_shared<ShapeRectangle>();
-	shared_ptr<ButtonDrawer>   buttons;
+	shared_ptr<ButtonDrawer>   buttons   = make_shared<ButtonDrawer>();
 
 	TileSelector() {
 		width = height = 100;
@@ -148,7 +150,7 @@ struct TileSelector : UIComponent {
 		selectbox->color = COL_HIGHLIGHT;
 		append(selectbox);
 
-		buttons = make_shared<ButtonDrawer>(vector<string>{ "new", "del" });
+		buttons->setbuttons({ "new", "del" });
 		buttons->x = buttons->y = 50;
 		append(buttons);
 
@@ -159,17 +161,26 @@ struct TileSelector : UIComponent {
 		auto tilew = state.tileset.tilew;
 		width = (1 + (tilew + 1) * 8) * scale;
 		selectbox->width = selectbox->height = (tilew + 2) * scale;
+		
+		reflow();
+		buttons->reflow();
+		int yy = buttons->y + buttons->height + SCREEN_PADDING;
+		selectbox->y = yy - SCREEN_PADDING;
+		
 		remove("tilepreview");
 		for (int i = 0; i < (int)state.tileset.tiles.size(); i++) {
 			auto box = make_shared<TilePreview>();
 			box->x = (1 + i * (tilew+1)) * scale;
-			box->y = 1 * scale;
+			box->y = yy;
 			box->index = i;
 			append(box);
 		}
 	}
 
 	virtual void reflow() {
+		int pad = SCREEN_PADDING;
+		buttons->x = width - buttons->width - pad;
+		buttons->y = pad;
 		selectbox->x = state.tile1 * (state.tileset.tilew + 1) * 2;
 		UIComponent::reflow();
 	}
