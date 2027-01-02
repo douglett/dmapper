@@ -15,3 +15,6 @@ TODO
 	- reorder map on ctrl-click
 	- resize map button
 		- popup + typed input
+
+- maps
+	- reorder map function

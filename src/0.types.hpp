@@ -72,6 +72,11 @@ struct TilemapList {
 		maps.erase(maps.begin() + index);
 		dirty = true;
 	}
+	void tileset_resize(uint32_t size) {
+		for (auto& m : maps)
+			for (auto& t : m.data)
+				if (t >= size)  t = 0;
+	}
 };
 
 

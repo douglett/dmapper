@@ -64,8 +64,10 @@ void mainloop() {
 
 		// state check
 		if (state.tileset.dirty) {
+			state.tilemaps.tileset_resize(state.tileset.tiles.size());
 			state.tile1 = min(state.tile1, max(0, (int)state.tileset.tiles.size()-1));
 			tileselector.refresh();
+			mappanel.refresh();
 			state.tileset.dirty = false;
 		}
 		if (state.tilemaps.dirty) {
