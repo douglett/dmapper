@@ -446,10 +446,14 @@ struct MapPanel : UIComponent {
 	virtual void paint(int xoff, int yoff) {
 		if (!visible)  return;
 		mapgrid->reflow();
-		// DrawTextureEx(texture, { xoff+x+5, yoff+y+5 }, 0, 2, WHITE);
+		mapgrid->x = min(float(width  / 2), mapgrid->x);
+		mapgrid->y = min(float(height / 2), mapgrid->y);
+		mapgrid->x = max(float(width  / 2 - mapgrid->width ), mapgrid->x);
+		mapgrid->y = max(float(height / 2 - mapgrid->height), mapgrid->y);
 		BeginScissorMode(xoff + x, yoff + y, width, height);
 		UIComponent::paint(xoff, yoff);
 		EndScissorMode();
+		// DrawTextureEx(texture, { xoff+x+5, yoff+y+5 }, 0, 2, WHITE);
 	}
 
 	int mousedown(int xoff, int yoff, int btn) {

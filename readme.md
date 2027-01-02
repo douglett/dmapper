@@ -12,8 +12,6 @@ TODO
 	- grid view
 
 - map draw
-	- middle mouse pan
-	- limit panning max
 	- grid view
 	- tiles index from 0, invisible tiles
 	- delete tiles
