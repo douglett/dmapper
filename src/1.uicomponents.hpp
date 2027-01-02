@@ -312,7 +312,9 @@ struct DrawPanel : UIComponent {
 		pixelgrid->reflow();
 		pixelgrid->x = (width  - pixelgrid->width ) / 2;
 		pixelgrid->y = (height - pixelgrid->height) / 2;
+		BeginScissorMode(xoff + x, yoff + y, width, height);
 		UIComponent::paint(xoff, yoff);
+		EndScissorMode();
 	}
 
 	int mousedown(int xoff, int yoff, int btn) {
@@ -444,8 +446,10 @@ struct MapPanel : UIComponent {
 	virtual void paint(int xoff, int yoff) {
 		if (!visible)  return;
 		mapgrid->reflow();
-		UIComponent::paint(xoff, yoff);
 		// DrawTextureEx(texture, { xoff+x+5, yoff+y+5 }, 0, 2, WHITE);
+		BeginScissorMode(xoff + x, yoff + y, width, height);
+		UIComponent::paint(xoff, yoff);
+		EndScissorMode();
 	}
 
 	int mousedown(int xoff, int yoff, int btn) {
