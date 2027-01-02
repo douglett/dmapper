@@ -13,13 +13,16 @@ struct UIComponent : Container {
 		append(bg);
 	}
 
-	virtual void reflow() {}
 	virtual void refresh() {}
+
+	virtual void reflow() {
+		bg->x = bg->y = 0;
+		bg->width = width, bg->height = height;
+	}
 
 	virtual void paint(int xoff, int yoff) {
 		if (!visible)  return;
-		bg->x = bg->y = 0;
-		bg->width = width, bg->height = height;
+		reflow();
 		Container::paint(xoff, yoff);
 	}
 
@@ -31,18 +34,23 @@ struct UIComponent : Container {
 
 // === Button ===
 struct Button : UIComponent {
+	const int pad = SCREEN_PADDING;
 	string text;
 
 	Button() {
 		bg->color = GRAY;
 	}
 
-	virtual void paint(int xoff, int yoff) {
-		int pad = SCREEN_PADDING;
+	virtual void reflow() {
 		int len = max(1, (int)text.size());
 		auto& font = gfx.font.font();
 		width  = pad*4 + len * font.charw;
 		height = pad*2 + font.charh;
+		UIComponent::reflow();
+	}
+	
+	virtual void paint(int xoff, int yoff) {
+		if (!visible)  return;
 		UIComponent::paint(xoff, yoff);
 		gfx.print(text, xoff+x+pad*2, yoff+y+pad, WHITE);
 		DrawRectangleLines(xoff+x, yoff+y, width, height, WHITE);
@@ -52,26 +60,32 @@ struct Button : UIComponent {
 
 // === Button Drawer ===
 struct ButtonDrawer : UIComponent {
+	const int pad = SCREEN_PADDING;
 	int optcount = 0;
 
 	ButtonDrawer(const vector<string>& options) {
-		// bg->color = RED;
+		bg->color = RED;
 		optcount = options.size();
 		
-		int pad = SCREEN_PADDING;
 		for (int i = 0; i < optcount; i++) {
 			auto btn = make_shared<Button>();
 			btn->text = options.at(i);
-			btn->y = pad;
-			btn->x = pad + i*34;
 			append(btn);
 		}
 	}
 
-	virtual void paint(int xoff, int yoff) {
-		width  = SCREEN_PADDING + optcount*34;
-		height = SCREEN_PADDING*2 + 16;
-		UIComponent::paint(xoff, yoff);
+	virtual void reflow() {
+		int xx = pad;
+		for (auto p : children)
+			if (auto btn = dynamic_pointer_cast<Button>(p)) {
+				btn->reflow();
+				btn->y = pad;
+				btn->x = xx;
+				xx += btn->width + pad;
+				height = btn->height + pad*2;
+			}
+		width = xx;
+		UIComponent::reflow();
 	}
 };
 
