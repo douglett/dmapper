@@ -10,10 +10,6 @@ TODO
 - pixel draw
 	- cursor hover highlight?
 
-- map draw
-	- tiles index from 0, invisible tiles
-	- delete tiles
-
 - controls
 	- new tile button
 	- erase tile button

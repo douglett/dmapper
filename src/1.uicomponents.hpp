@@ -385,12 +385,13 @@ struct MapGrid : UIComponent {
 		// paint the map with zoom factor
 		for (int yy = 0; yy < tmap.height; yy++)
 		for (int xx = 0; xx < tmap.width;  xx++) {
-			tile = tmap.data.at(yy * tmap.width + xx);
+			tile = tmap.data.at(yy * tmap.width + xx) - 1;
 			src.x = (tile % 8) * tilew;
 			src.y = (tile / 8) * tilew;
 			dst.x = xoff + x + xx*tilew*zoom;
 			dst.y = yoff + y + yy*tilew*zoom;
-			DrawTexturePro(texture, src, dst, origin, 0, WHITE);
+			if (tile >= 0)
+				DrawTexturePro(texture, src, dst, origin, 0, WHITE);
 			if (showgrid)
 				DrawRectangleLines(dst.x, dst.y, dst.width, dst.height, COL_GRID);
 		}
@@ -405,7 +406,7 @@ struct MapGrid : UIComponent {
 		int ty = (yoff - y) / (tilew * zoom);
 		int tpos = ty * tmap.width + tx;
 		// printf("clicked: %d %d - %d\n", tx, ty, tpos);
-		tmap.data.at(tpos) = state.tile1;
+		tmap.data.at(tpos) = btn == 2 ? 0 : state.tile1 + 1;
 		return true;
 	}
 };
