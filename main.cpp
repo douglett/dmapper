@@ -73,6 +73,12 @@ void mainloop() {
 			drawpanel.refresh();
 			mappanel.refresh();
 		}
+		if (IsKeyPressed(KEY_G)) {
+			if (drawpanel.visible)
+				drawpanel.pixelgrid->showgrid = !drawpanel.pixelgrid->showgrid;
+			else if (mappanel.visible)
+				mappanel.mapgrid->showgrid = !mappanel.mapgrid->showgrid;
+		}
 		state.modctrl = IsKeyDown(KEY_LEFT_CONTROL) || IsKeyDown(KEY_RIGHT_CONTROL);
 		
 		mpos = GetMousePosition();

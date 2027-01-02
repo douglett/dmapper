@@ -259,6 +259,7 @@ struct PaletteSelector : UIComponent {
 // === Pixel Grid for Drawing ===
 struct PixelGrid : UIComponent {
 	int zoom = 10;
+	bool showgrid = false;
 
 	virtual void reflow() {
 		width = height = zoom * state.tileset.tilew;
@@ -279,7 +280,11 @@ struct PixelGrid : UIComponent {
 		for (int xx = 0; xx < state.tileset.tilew; xx++) {
 			int palindex = imgdata.at(yy * state.tileset.tilew + xx);
 			auto col = state.palette.getcolor(palindex);
-			DrawRectangle(xoff+x + xx*zoom, yoff+y + yy*zoom, zoom, zoom, col);
+			int x1 = xoff+x + xx*zoom;
+			int y1 = yoff+y + yy*zoom;
+			DrawRectangle(x1, y1, zoom, zoom, col);
+			if (showgrid)
+				DrawRectangleLines(x1, y1, zoom, zoom, COL_GRID);
 		}
 	}
 
@@ -351,6 +356,7 @@ struct DrawPanel : UIComponent {
 struct MapGrid : UIComponent {
 	Texture texture;
 	int zoom = 2;
+	bool showgrid = true;
 
 	virtual void reflow() {
 		if (!currentmap())
@@ -385,6 +391,8 @@ struct MapGrid : UIComponent {
 			dst.x = xoff + x + xx*tilew*zoom;
 			dst.y = yoff + y + yy*tilew*zoom;
 			DrawTexturePro(texture, src, dst, origin, 0, WHITE);
+			if (showgrid)
+				DrawRectangleLines(dst.x, dst.y, dst.width, dst.height, COL_GRID);
 		}
 	}
 

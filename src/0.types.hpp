@@ -9,7 +9,8 @@ const Color
 	COL_BGGRAY      = DARKGRAY,
 	COL_HIGHLIGHT   = MAROON,
 	COL_HIGHLIGHT2  = DARKGREEN,
-	COL_HIGHLIGHT3  = DARKPURPLE;
+	COL_HIGHLIGHT3  = DARKPURPLE,
+	COL_GRID        = { GRAY.r, GRAY.g, GRAY.b, 80 };
 
 
 // === Palette Type ===

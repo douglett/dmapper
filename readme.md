@@ -8,11 +8,9 @@ TODO
 ----
 
 - pixel draw
-	- cursor hover highlight
-	- grid view
+	- cursor hover highlight?
 
 - map draw
-	- grid view
 	- tiles index from 0, invisible tiles
 	- delete tiles
 
